@@ -4,6 +4,157 @@
  */
 window.SEARCH_DATABASE = window.BLOG_SEARCH_INDEX = [
   {
+    "id": "wps-offline-2f0d",
+    "type": "post",
+    "title": "WPS 国际版免登录离线使用：Office 配置工具离线特殊兼容设置指南",
+    "url": "posts/wps-offline-2f0d.html",
+    "externalUrl": "",
+    "category": "效率工具与软件",
+    "date": "2026-12-17",
+    "tags": [
+      "WPS",
+      "Office",
+      "Windows",
+      "免登录",
+      "离线使用",
+      "配置工具"
+    ],
+    "summary": "通过 Windows 中的 WPS Office 配置工具开启“离线特殊兼容”，勾选兼容离线状态下的未登录使用方式，实现 WPS 国际版本地文档免登录使用。",
+    "content": "WPS 国际版免登录离线使用：Office 配置工具离线特殊兼容设置指南 WPS Office 国际版在部分版本中会弹出登录窗口，即使只是查看或编辑本地文档，也可能被登录提示打断。如果你只需要离线处理 .docx 、 .xlsx 、 .pptx 等本地文件，不希望频繁登录账号，可以通过 WPS 自带的 Office 配置工具 开启“离线特殊兼容”选项。 > 提示 ：本文介绍的是 WPS 官方配置工具中的离线兼容开关，不是破解补丁，也不会解锁会员或云端付费功能。请在遵守软件许可协议和所在单位管理规定的前提下使用。 --- 一、适用场景 以下情况可以考虑开启离线特殊兼容： - 主要在本地离线编辑文档，不需要云文档同步； - 每次打开 WPS 都会被登录提示或账号引导打断； - 使用的是 WPS Office 国际版桌面客户端； - 需要保留本地基础办公能力，但不希望绑定账号； - 希望临时关闭登录引导，后续仍可通过配置工具恢复默认设置。 需要注意，免登录离线使用通常只影响本地基础办公流程。云文档、在线协作、云模板、AI 功能以及其他需要账号或订阅的服务，仍然需要登录或开通对应权益。 --- 二、完整操作路径 整体操作路径非常短，可以概括为： text Windows 搜索：Office 配置工具 └── 高级（A） └── 其它选项 └── 离线特殊兼容 └── ☑ 兼容离线状态下的未登录使用方式 └── 保存 / 确定 步骤 1：关闭正在运行的 WPS 在修改配置之前，先保存所有正在编辑的文档，然后完全退出 WPS Office。 建议同时检查： - 主程序窗口是否已经关闭； - 右下角系统托盘是否仍有 WPS 图标； - 任务管理器中是否还有 wps.exe 、 et.exe 、 wpp.exe 等进程。 如果 WPS 仍在后台运行，配置可能会被覆盖，或者需要重新启动后才能生效。 步骤 2：打开 Office 配置工具 按下 Win 键打开 Windows 搜索，输入： text office 配置工具 在搜索结果中选择 WPS Office 配置工具 。部分系统或版本可能直接显示为 Office 配置工具 。 如果搜索不到，可以尝试以下方式： 1. 在开始菜单中查找 WPS Office 文件夹； 2. 打开安装目录，寻找 ksomisc.exe ； 3. 右键配置工具快捷方式，选择“以管理员身份运行”。 例如，部分 WPS 版本的配置工具位于类似目录： text C:\\Users\\<用户名>\\AppData\\Local\\Kingsoft\\WPS Office\\<版本号>\\office6\\ksomisc.exe 不同安装方式与版本的实际路径可能不同，以本机安装目录为准。 步骤 3：进入“高级（A）” 配置工具打开后： 1. 点击顶部或左侧的 高级（A） 选项卡； 2. 在高级设置页面中找到 其它选项 区域； 3. 找到 离线特殊兼容 设置项； 4. 勾选 兼容离线状态下的未登录使用方式 ； 5. 点击 保存 或 确定 完成设置。 如果窗口底部同时有“应用”和“确定”按钮，可以先点击“应用”，再点击“确定”。 步骤 4：重新启动 WPS 并验证 重新打开 WPS Office，尝试以下操作： 1. 新建一个本地空白文档； 2. 打开一个已有的 .docx 、 .xlsx 或 .pptx 文件； 3. 修改内容并保存到本地磁盘； 4. 关闭后重新打开，确认文档正常读写。 在支持该选项的版本中，WPS 将允许未登录状态下进行本地基础编辑，登录窗口不再强制阻断操作，或者可以跳过登录继续使用。 --- 三、关键设置对照表 | 界面位置 | 需要执行的操作 | | :--- | :--- | | Windows 搜索 | 输入 office 配置工具 | | 配置工具窗口 | 打开 WPS Office 配置工具 | | 高级设置 | 点击 高级（A） | | 配置区域 | 找到 其它选项 | | 功能分组 | 找到 离线特殊兼容 | | 核心选项 | 勾选 兼容离线状态下的未登录使用方式 | | 保存设置 | 点击 保存 或 确定 | | 生效方式 | 完全退出后重新启动 WPS Office | --- 四、常见问题排查 | 现象 | 可能原因 | 处理方式 | | :--- | :--- | :--- | | 搜索不到 Office 配置工具 | 快捷方式名称不同，或安装不完整 | 在安装目录中查找 ksomisc.exe ，或重新启动 WPS 一次后再次搜索 | | 找不到“离线特殊兼容” | 当前版本、发行渠道或界面语言不同 | 确认使用的是 WPS Office 国际版，升级到较新的官方版本后查看 | | 勾选后没有生效 | WPS 后台进程仍在运行 | 保存文档后彻底退出 WPS 及托盘进程，再重新打开软件 | | 点击保存无反应或设置被还原 | 当前用户权限不足 | 关闭配置工具，右键“以管理员身份运行”后重新设置 | | 仍然偶尔出现登录提示 | 部分版本仍保留登录引导或首页推荐 | 选择跳过登录，通过“文件 → 打开”直接打开本地文档 | | 云文档无法同步 | 当前未登录 WPS 账号 | 属于正常现象，离线模式不影响本地保存；需要云同步时再登录 | | 想恢复默认行为 | 需要撤销离线兼容设置 | 重新打开配置工具，取消勾选该选项并保存 | --- 五、使用建议与安全提醒 1. 从官方渠道下载 WPS ：优先使用 WPS 官方网站提供的安装包，避免下载来源不明的“绿色版”“破解版”或修改过的主程序。 2. 不要关闭安全软件 ：为了绕过登录而关闭杀毒软件或使用来源不明的二进制文件，可能带来木马、后门或数据泄露风险。 3. 重要文档提前备份 ：离线未登录状态下通常无法使用云备份功能，建议将重要文件保存到本地目录，并定期备份到其他可靠存储介质。 4. 区分本地功能与云服务 ：该选项解决的是本地启动和未登录使用问题，不代表会员功能、云文档、多人协作或 AI 功能可以离线使用。 5. 版本差异以实际界面为准 ：WPS 国际版不同版本可能调整配置工具的名称、翻译和布局，如果界面略有不同，可以按照“高级 → 其它选项 → 离线特殊兼容”的层级寻找对应开关。 --- 六、总结 WPS 国际版出现登录引导时，如果只是进行本地办公，可以通过内置的 Office 配置工具快速处理： 1. 按 Win 搜索 office 配置工具 ； 2. 进入 高级（A） ； 3. 找到 其它选项 → 离线特殊兼容 ； 4. 勾选 兼容离线状态下的未登录使用方式 ； 5. 点击 保存 或 确定 ，重启 WPS。 这套设置不需要修改系统文件，也不需要安装第三方补丁，后续还可以在同一个配置工具中取消勾选恢复默认。对于只需要离线阅读、编辑和保存本地文档的场景，是一种简洁且便于回退的配置方式。",
+    "sections": [
+      {
+        "title": "一、适用场景",
+        "anchor": "#一-适用场景",
+        "id": "一-适用场景"
+      },
+      {
+        "title": "二、完整操作路径",
+        "anchor": "#二-完整操作路径",
+        "id": "二-完整操作路径"
+      },
+      {
+        "title": "步骤 1：关闭正在运行的 WPS",
+        "anchor": "#步骤-1-关闭正在运行的-wps",
+        "id": "步骤-1-关闭正在运行的-wps"
+      },
+      {
+        "title": "步骤 2：打开 Office 配置工具",
+        "anchor": "#步骤-2-打开-office-配置工具",
+        "id": "步骤-2-打开-office-配置工具"
+      },
+      {
+        "title": "步骤 3：进入“高级（A）”",
+        "anchor": "#步骤-3-进入-高级-a",
+        "id": "步骤-3-进入-高级-a"
+      },
+      {
+        "title": "步骤 4：重新启动 WPS 并验证",
+        "anchor": "#步骤-4-重新启动-wps-并验证",
+        "id": "步骤-4-重新启动-wps-并验证"
+      },
+      {
+        "title": "三、关键设置对照表",
+        "anchor": "#三-关键设置对照表",
+        "id": "三-关键设置对照表"
+      },
+      {
+        "title": "四、常见问题排查",
+        "anchor": "#四-常见问题排查",
+        "id": "四-常见问题排查"
+      },
+      {
+        "title": "五、使用建议与安全提醒",
+        "anchor": "#五-使用建议与安全提醒",
+        "id": "五-使用建议与安全提醒"
+      },
+      {
+        "title": "六、总结",
+        "anchor": "#六-总结",
+        "id": "六-总结"
+      }
+    ]
+  },
+  {
+    "id": "wx-auth-guide-cd3f",
+    "type": "post",
+    "title": "微信订阅消息授权引导提示动画：纯 CSS 实现方案",
+    "url": "posts/wx-auth-guide-cd3f.html",
+    "externalUrl": "",
+    "category": "前端开发",
+    "date": "2026-12-17",
+    "tags": [
+      "微信小程序",
+      "订阅消息",
+      "CSS动画",
+      "授权引导",
+      "HTML"
+    ],
+    "summary": "使用原生 HTML、SVG 与纯 CSS 关键帧动画实现微信订阅消息授权引导提示动画，支持文案集中配置、开关与按钮节拍同步，无任何外部依赖。",
+    "content": "微信订阅消息授权引导提示动画：纯 CSS 实现方案 在微信小程序或 H5 业务的订阅消息场景中，用户经常会看到系统弹出的授权窗口，但未必理解“打开通知开关”和“点击允许”之间的关系。通过一张简洁的引导卡片提前演示操作步骤，可以有效降低误操作率，提高订阅消息授权成功率。 本文分享一套使用原生 HTML、SVG 与纯 CSS 关键帧动画实现的授权引导提示效果。整个功能只有一个 HTML 文件，零外部依赖，支持集中修改文案，并让开关、按钮和箭头按照统一节拍循环联动。 > 说明 ：本文示例是一套“授权动作示意动画”，用于引导用户理解操作顺序，不会直接调用微信授权接口。真实业务中仍需在用户点击后调用 wx.requestSubscribeMessage 。 --- 一、效果设计 整个引导卡片由以下几个部分组成： - 顶部铃铛图标 ：使用内联 SVG 绘制，包含渐变、高光、环形光轨与投影效果，无需加载外部图片； - 标题与副标题 ：说明当前需要用户完成的操作； - 两步操作提示 ： 01 展示通知开关， 02 展示“允许”按钮； - 模拟系统弹窗 ：展示消息名称、通知开关、“总是保持以上选择”以及拒绝/允许按钮； - 底部引导箭头 ：持续上下浮动，强调当前操作区域； - 循环节拍动画 ：开关、按钮和弹窗按钮采用统一的 3.2s 动画周期，在时间轴上形成“打开 → 变绿 → 点击 → 稳定 → 复位”的连续演示。 --- 二、集中管理页面文案 为了让后续修改更加方便，页面顶部使用一个配置对象集中管理全部文案。只需要修改 AUTH_GUIDE_CONFIG ，步骤提示和模拟弹窗中的文字就会同步更新： javascript const AUTH_GUIDE_CONFIG = { title: \"需要您的授权\", subtitle: \"为了提供更好的服务，请在下面的提示框内操作：\", noticeName: \"退款成功通知\", step1Prefix: \"先“打开”\", step2Text: \"然后点击“允许”\", dialogHeader: \"发送一次以下消息\", keepChoiceText: \"总是保持以上选择\", rejectBtnText: \"拒绝\", allowBtnText: \"允许\", }; 页面加载完成后，通过一个立即执行函数将配置渲染到对应节点： javascript function applyAuthGuideConfig cfg { document.getElementById \"cfg-title\" .textContent = cfg.title; document.getElementById \"cfg-subtitle\" .textContent = cfg.subtitle; document.getElementById \"cfg-step1\" .textContent = cfg.step1Prefix + cfg.noticeName; document.getElementById \"cfg-step2\" .textContent = cfg.step2Text; document.getElementById \"cfg-mini-allow\" .textContent = cfg.allowBtnText; document.getElementById \"cfg-dialog-header\" .textContent = cfg.dialogHeader; document.getElementById \"cfg-notice-name\" .textContent = cfg.noticeName; document.getElementById \"cfg-keep-choice\" .textContent = cfg.keepChoiceText; document.getElementById \"cfg-btn-reject\" .textContent = cfg.rejectBtnText; document.getElementById \"cfg-btn-allow\" .textContent = cfg.allowBtnText; } AUTH_GUIDE_CONFIG ; 其中 noticeName 会同时影响步骤 01 和模拟弹窗中的消息名称，避免多处修改造成文案不一致。 --- 三、核心 HTML 结构 引导卡片采用语义清晰的嵌套结构，外层容器负责整体卡片外观，内部依次排列图标、文案、步骤、模拟弹窗和底部箭头。核心骨架如下： html <div class=\"auth-guide-container\"> <div class=\"top-icon\"> <!-- 内联 SVG 铃铛图标 --> </div> <div class=\"title\" id=\"cfg-title\">需要您的授权</div> <div class=\"subtitle\" id=\"cfg-subtitle\">请在下面的提示框内操作：</div> <div class=\"step-list\"> <div class=\"step-item\"> <div class=\"step-left\"> <span class=\"step-num\">01</span> <span id=\"cfg-step1\">先“打开”退款成功通知</span> </div> <div class=\"switch\"> <div class=\"switch-dot\"></div> </div> </div> <div class=\"step-item\"> <div class=\"step-left\"> <span class=\"step-num\">02</span> <span id=\"cfg-step2\">然后点击“允许”</span> </div> <div class=\"mini-allow-btn\" id=\"cfg-mini-allow\">允许</div> </div> </div> <div class=\"mock-dialog\"> <div class=\"dialog-header\" id=\"cfg-dialog-header\">发送一次以下消息</div> <div class=\"dialog-row\"> <span class=\"dialog-row-text\" id=\"cfg-notice-name\">退款成功通知</span> <div class=\"switch\"> <div class=\"switch-dot\"></div> </div> </div> <div class=\"keep-choice\"> <span class=\"check-icon\">✓</span> <span id=\"cfg-keep-choice\">总是保持以上选择</span> </div> <div class=\"dialog-actions\"> <div class=\"btn btn-reject\" id=\"cfg-btn-reject\">拒绝</div> <div class=\"btn btn-allow\" id=\"cfg-btn-allow\">允许</div> </div> </div> <div class=\"bottom-arrow\"> <!-- 内联 SVG 渐变箭头 --> </div> </div> 模拟弹窗部分并不依赖图片或第三方 UI 库，所有边框、圆角、阴影和按钮状态都由 CSS 完成。 --- 四、纯 CSS 节拍动画 这套效果最核心的思路，是让多个元素的动画使用相同的持续时间和缓动函数，再通过关键帧百分比控制各自的起止时间。 1. 统一动画周期 开关背景、开关圆点、步骤二的小按钮以及弹窗内的“允许”按钮，都绑定到 3.2s 无限循环动画： css .switch { animation: switchBgAnim 3.2s infinite ease-in-out; } .switch-dot { animation: switchDotAnim 3.2s infinite ease-in-out; } .mini-allow-btn { animation: miniBtnAnim 3.2s infinite ease-in-out; } .btn-allow { animation: dialogAllowAnim 3.2s infinite ease-in-out; } .bottom-arrow { animation: arrowBounce 1.2s infinite ease-in-out; } 2. 开关滑动 开关背景在 25% ~ 85% 区间变为微信绿 07c160 ，圆点则从 translateX 0 滑动到 translateX 18px ；在 95% ~ 100% 时两者回到初始状态： css @keyframes switchBgAnim { 0%, 15% { background: e5e5e5; } 25%, 85% { background: 07c160; } 95%, 100% { background: e5e5e5; } } @keyframes switchDotAnim { 0%, 15% { transform: translateX 0 ; } 25%, 85% { transform: translateX 18px ; } 95%, 100% { transform: translateX 0 ; } } 这里使用 transform: translateX 而不是直接修改 left ，可以避免触发布局计算，动画过程更平滑。 3. 按钮高亮与点击反馈 miniBtnAnim 和 dialogAllowAnim 使用相近的时间轴：先由灰色变为浅绿色，在 52% 位置通过 scale 0.92 或 scale 0.93 模拟按下效果，随后恢复正常尺寸并在 58% ~ 85% 保持绿色，最后复位。 css @keyframes dialogAllowAnim { 0%, 22% { background: e6e6e6; color: 999; transform: scale 1 ; } 28%, 45% { background: 07c160; color: ffffff; transform: scale 1 ; } 52% { background: 06ad56; color: ffffff; transform: scale 0.93 ; box-shadow: 0 0 0 4px rgba 7, 193, 96, 0.25 ; } 58%, 85% { background: 07c160; color: ffffff; transform: scale 1 ; box-shadow: none; } 95%, 100% { background: e6e6e6; color: 999; transform: scale 1 ; } } 通过百分比控制多个属性在同一动画中的变化，不需要 JavaScript 定时器，也不需要切换类名，就能形成完整的循环演示。 4. 底部箭头浮动 底部绿色渐变箭头使用独立的 1.2s 动画，只负责轻微上下位移与透明度变化，用来持续吸引用户注意： css @keyframes arrowBounce { 0%, 100% { transform: translateY 0 ; opacity: 0.85; } 50% { transform: translateY 5px ; opacity: 1; } } --- 五、SVG 图标与视觉细节 顶部铃铛图标使用内联 SVG 实现，内部定义了多组线性渐变和 feDropShadow 投影： - bellBodyGrad ：铃铛主体的黄绿色渐变； - bellTopGrad ：顶部圆点的浅绿色渐变； - bellRimGrad ：底部横条的暖金色渐变； - bellShadow ：柔和的绿色投影； - 外围椭圆：使用虚线描边和透明度模拟环绕光轨。 底部箭头同样使用 SVG 渐变填充，实现从上到下逐渐加深的绿色过渡。由于全部图形都在 HTML 内部，页面可以离线打开，不依赖任何图片资源或外部字体文件。 --- 六、如何接入真实微信订阅消息 本文提供的 HTML 文件适合作为授权前的视觉引导或说明示例，不会直接触发微信授权。如果要在微信小程序中真正发起订阅消息授权，需要在用户点击真实按钮后调用 wx.requestSubscribeMessage ： javascript wx.requestSubscribeMessage { tmplIds: '请替换为你的模板 ID' , success res { console.log '订阅结果', res ; // 例如：res '请替换为你的模板 ID' === 'accept' }, fail err { console.error '订阅消息授权失败', err ; } } ; 实际接入时建议注意： 1. 必须由用户主动点击触发 ，不要尝试在页面加载时自动弹出； 2. 引导动画只负责说明操作步骤，真实授权按钮应以微信官方 API 返回结果为准； 3. 如果希望在系统开启“减少动态效果”时关闭动画，可以追加以下样式： css @media prefers-reduced-motion: reduce { .switch, .switch-dot, .mini-allow-btn, .btn-allow, .bottom-arrow { animation: none; } } --- 七、完整源码下载与在线预览 完整可运行的单文件源码已收录至本站文件管理中心，部署后可直接访问 在线运行预览 https://vmrey.github.io/assets/files/wx-auth-guide-animation.html 查看实时动画，也可以点击下方按钮直接下载： <div class=\"nested-file-row standalone-file-card\"> <div class=\"file-row-left\"> <div class=\"file-type-pill\" style=\"color: 10b981; border-color: 10b98140; background: rgba 16, 185, 129, 0.1 ;\"> .HTML </div> <div class=\"file-name-meta\"> <div class=\"file-name-line\"> <span class=\"file-main-name\">wx-auth-guide-animation.html</span> <span class=\"file-size-tag\">HTML 单文件</span> </div> <div class=\"file-desc-line\" title=\"微信订阅消息授权引导提示动画源码\">微信订阅消息授权引导提示动画源码（集中文案配置 · 纯 CSS 节拍联动）</div> </div> </div> <div class=\"file-row-actions\"> <a href=\"../assets/files/wx-auth-guide-animation.html\" download=\"wx-auth-guide-animation.html\" class=\"file-action-btn primary\" title=\"直接下载 wx-auth-guide-animation.html\"> <svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\"></path><polyline points=\"7 10 12 15 17 10\"></polyline><line x1=\"12\" y1=\"15\" x2=\"12\" y2=\"3\"></line></svg> <span>直接下载</span> </a> <a href=\"../files.html\" class=\"file-action-btn\" title=\"前往全站文件中心在线预览与管理\"> <svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z\"></path><circle cx=\"12\" cy=\"12\" r=\"3\"></circle></svg> <span>文件中心</span> </a> </div> </div> --- 八、总结 这套实现通过“集中配置 + 原生 SVG + 纯 CSS 关键帧”三个关键点，完成了一个轻量、无依赖、易修改的授权引导提示动画： - 文案全部集中在 AUTH_GUIDE_CONFIG ，维护成本低； - 多元素共享同一动画周期，无需 JavaScript 即可实现节拍同步； - SVG 与 CSS 全部内联，单文件即可运行和分发； - 既能作为小程序授权前的视觉引导，也便于改造成其他订阅、通知或确认类提示动画。",
+    "sections": [
+      {
+        "title": "一、效果设计",
+        "anchor": "#一-效果设计",
+        "id": "一-效果设计"
+      },
+      {
+        "title": "二、集中管理页面文案",
+        "anchor": "#二-集中管理页面文案",
+        "id": "二-集中管理页面文案"
+      },
+      {
+        "title": "三、核心 HTML 结构",
+        "anchor": "#三-核心-html-结构",
+        "id": "三-核心-html-结构"
+      },
+      {
+        "title": "四、纯 CSS 节拍动画",
+        "anchor": "#四-纯-css-节拍动画",
+        "id": "四-纯-css-节拍动画"
+      },
+      {
+        "title": "1. 统一动画周期",
+        "anchor": "#1-统一动画周期",
+        "id": "1-统一动画周期"
+      },
+      {
+        "title": "2. 开关滑动",
+        "anchor": "#2-开关滑动",
+        "id": "2-开关滑动"
+      },
+      {
+        "title": "3. 按钮高亮与点击反馈",
+        "anchor": "#3-按钮高亮与点击反馈",
+        "id": "3-按钮高亮与点击反馈"
+      },
+      {
+        "title": "4. 底部箭头浮动",
+        "anchor": "#4-底部箭头浮动",
+        "id": "4-底部箭头浮动"
+      },
+      {
+        "title": "五、SVG 图标与视觉细节",
+        "anchor": "#五-svg-图标与视觉细节",
+        "id": "五-svg-图标与视觉细节"
+      },
+      {
+        "title": "六、如何接入真实微信订阅消息",
+        "anchor": "#六-如何接入真实微信订阅消息",
+        "id": "六-如何接入真实微信订阅消息"
+      },
+      {
+        "title": "七、完整源码下载与在线预览",
+        "anchor": "#七-完整源码下载与在线预览",
+        "id": "七-完整源码下载与在线预览"
+      },
+      {
+        "title": "八、总结",
+        "anchor": "#八-总结",
+        "id": "八-总结"
+      }
+    ]
+  },
+  {
     "id": "aapanel-0c1b",
     "type": "post",
     "title": "aaPanel 宝塔国际版极简安装与运维实战指南 (免手机绑定与 SSL 避坑救砖)",
@@ -3848,7 +3999,7 @@ window.SEARCH_DATABASE = window.BLOG_SEARCH_INDEX = [
     "url": "ai.html#ai-google-gemini",
     "externalUrl": "https://gemini.google.com/",
     "category": "AI 导航 · 前沿大模型与对话平台",
-    "date": "2026-11-24",
+    "date": "2026-12-17",
     "tags": [
       "Gemini",
       "Google",
@@ -3867,7 +4018,7 @@ window.SEARCH_DATABASE = window.BLOG_SEARCH_INDEX = [
     "url": "ai.html#ai-chatgpt",
     "externalUrl": "https://chatgpt.com/",
     "category": "AI 导航 · 前沿大模型与对话平台",
-    "date": "2026-11-24",
+    "date": "2026-12-17",
     "tags": [
       "ChatGPT",
       "OpenAI",
@@ -3886,7 +4037,7 @@ window.SEARCH_DATABASE = window.BLOG_SEARCH_INDEX = [
     "url": "ai.html#ai-claude",
     "externalUrl": "https://claude.ai/",
     "category": "AI 导航 · 前沿大模型与对话平台",
-    "date": "2026-11-24",
+    "date": "2026-12-17",
     "tags": [
       "Claude",
       "Anthropic",
@@ -3905,7 +4056,7 @@ window.SEARCH_DATABASE = window.BLOG_SEARCH_INDEX = [
     "url": "ai.html#ai-deepseek-深度求索",
     "externalUrl": "https://chat.deepseek.com/",
     "category": "AI 导航 · 前沿大模型与对话平台",
-    "date": "2026-11-24",
+    "date": "2026-12-17",
     "tags": [
       "DeepSeek",
       "R1推理",
@@ -3924,7 +4075,7 @@ window.SEARCH_DATABASE = window.BLOG_SEARCH_INDEX = [
     "url": "ai.html#ai-kimi-月之暗面",
     "externalUrl": "https://kimi.moonshot.cn/",
     "category": "AI 导航 · 前沿大模型与对话平台",
-    "date": "2026-11-24",
+    "date": "2026-12-17",
     "tags": [
       "Kimi",
       "月之暗面",
@@ -3943,7 +4094,7 @@ window.SEARCH_DATABASE = window.BLOG_SEARCH_INDEX = [
     "url": "ai.html#ai-grok",
     "externalUrl": "https://grok.com/",
     "category": "AI 导航 · 前沿大模型与对话平台",
-    "date": "2026-11-24",
+    "date": "2026-12-17",
     "tags": [
       "Grok",
       "xAI",
@@ -3962,7 +4113,7 @@ window.SEARCH_DATABASE = window.BLOG_SEARCH_INDEX = [
     "url": "ai.html#ai-claude-code",
     "externalUrl": "https://github.com/anthropics/claude-code",
     "category": "AI 导航 · AI 智能体与自主编程",
-    "date": "2026-11-24",
+    "date": "2026-12-17",
     "tags": [
       "ClaudeCode",
       "AI编程",
@@ -3981,7 +4132,7 @@ window.SEARCH_DATABASE = window.BLOG_SEARCH_INDEX = [
     "url": "ai.html#ai-cursor",
     "externalUrl": "https://www.cursor.com/",
     "category": "AI 导航 · AI 智能体与自主编程",
-    "date": "2026-11-24",
+    "date": "2026-12-17",
     "tags": [
       "Cursor",
       "VSCode",
@@ -4000,7 +4151,7 @@ window.SEARCH_DATABASE = window.BLOG_SEARCH_INDEX = [
     "url": "ai.html#ai-v0-by-vercel",
     "externalUrl": "https://v0.dev/",
     "category": "AI 导航 · AI 智能体与自主编程",
-    "date": "2026-11-24",
+    "date": "2026-12-17",
     "tags": [
       "v0",
       "Vercel",
@@ -4019,7 +4170,7 @@ window.SEARCH_DATABASE = window.BLOG_SEARCH_INDEX = [
     "url": "ai.html#ai-bolt-new",
     "externalUrl": "https://bolt.new/",
     "category": "AI 导航 · AI 智能体与自主编程",
-    "date": "2026-11-24",
+    "date": "2026-12-17",
     "tags": [
       "Bolt.new",
       "全栈开发",
@@ -4038,7 +4189,7 @@ window.SEARCH_DATABASE = window.BLOG_SEARCH_INDEX = [
     "url": "ai.html#ai-agnes-ai",
     "externalUrl": "https://platform.agnes-ai.com/",
     "category": "AI 导航 · AI 智能体与自主编程",
-    "date": "2026-11-24",
+    "date": "2026-12-17",
     "tags": [
       "AgnesAI",
       "AI智能体",
@@ -4058,7 +4209,7 @@ window.SEARCH_DATABASE = window.BLOG_SEARCH_INDEX = [
     "url": "ai.html#ai-midjourney",
     "externalUrl": "https://www.midjourney.com/",
     "category": "AI 导航 · AI 图像与多模态创作",
-    "date": "2026-11-24",
+    "date": "2026-12-17",
     "tags": [
       "Midjourney",
       "AI绘画",
@@ -4077,7 +4228,7 @@ window.SEARCH_DATABASE = window.BLOG_SEARCH_INDEX = [
     "url": "ai.html#ai-flux-1-black-forest-labs",
     "externalUrl": "https://blackforestlabs.ai/",
     "category": "AI 导航 · AI 图像与多模态创作",
-    "date": "2026-11-24",
+    "date": "2026-12-17",
     "tags": [
       "FLUX.1",
       "开源模型",
@@ -4096,7 +4247,7 @@ window.SEARCH_DATABASE = window.BLOG_SEARCH_INDEX = [
     "url": "ai.html#ai-runway-gen-3",
     "externalUrl": "https://runwayml.com/",
     "category": "AI 导航 · AI 图像与多模态创作",
-    "date": "2026-11-24",
+    "date": "2026-12-17",
     "tags": [
       "Runway",
       "Gen-3",
@@ -4115,7 +4266,7 @@ window.SEARCH_DATABASE = window.BLOG_SEARCH_INDEX = [
     "url": "ai.html#ai-openrouter",
     "externalUrl": "https://openrouter.ai/",
     "category": "AI 导航 · AI 聚合平台与 API 服务",
-    "date": "2026-11-24",
+    "date": "2026-12-17",
     "tags": [
       "OpenRouter",
       "模型网关",
@@ -4134,7 +4285,7 @@ window.SEARCH_DATABASE = window.BLOG_SEARCH_INDEX = [
     "url": "ai.html#ai-hugging-face",
     "externalUrl": "https://huggingface.co/",
     "category": "AI 导航 · AI 聚合平台与 API 服务",
-    "date": "2026-11-24",
+    "date": "2026-12-17",
     "tags": [
       "HuggingFace",
       "开源社区",
@@ -4153,7 +4304,7 @@ window.SEARCH_DATABASE = window.BLOG_SEARCH_INDEX = [
     "url": "ai.html#ai-siliconflow-硅基流动",
     "externalUrl": "https://siliconflow.cn/",
     "category": "AI 导航 · AI 聚合平台与 API 服务",
-    "date": "2026-11-24",
+    "date": "2026-12-17",
     "tags": [
       "SiliconFlow",
       "硅基流动",
@@ -4172,7 +4323,7 @@ window.SEARCH_DATABASE = window.BLOG_SEARCH_INDEX = [
     "url": "tools.html#tool-草料二维码",
     "externalUrl": "https://cli.im/",
     "category": "工具导航 · 实用生成与办公工具",
-    "date": "2026-11-24",
+    "date": "2026-12-17",
     "tags": [
       "二维码",
       "QR Code",
@@ -4191,7 +4342,7 @@ window.SEARCH_DATABASE = window.BLOG_SEARCH_INDEX = [
     "url": "tools.html#tool-1password-强密码生成器",
     "externalUrl": "https://1password.com/zh-cn/password-generator",
     "category": "工具导航 · 实用生成与办公工具",
-    "date": "2026-11-24",
+    "date": "2026-12-17",
     "tags": [
       "1Password",
       "密码生成器",
@@ -4210,7 +4361,7 @@ window.SEARCH_DATABASE = window.BLOG_SEARCH_INDEX = [
     "url": "tools.html#tool-轻松传-easychuan",
     "externalUrl": "https://easychuan.cn/",
     "category": "工具导航 · 实用生成与办公工具",
-    "date": "2026-11-24",
+    "date": "2026-12-17",
     "tags": [
       "轻松传",
       "文件传输",
@@ -4230,7 +4381,7 @@ window.SEARCH_DATABASE = window.BLOG_SEARCH_INDEX = [
     "url": "tools.html#tool-smallpdf-pdf-转-word",
     "externalUrl": "https://smallpdf.com/cn/pdf-to-word",
     "category": "工具导航 · 实用生成与办公工具",
-    "date": "2026-11-24",
+    "date": "2026-12-17",
     "tags": [
       "Smallpdf",
       "PDF转Word",
@@ -4250,7 +4401,7 @@ window.SEARCH_DATABASE = window.BLOG_SEARCH_INDEX = [
     "url": "tools.html#tool-mobaxterm",
     "externalUrl": "https://mobaxterm.mobatek.net/",
     "category": "工具导航 · 终端与远程运维工具",
-    "date": "2026-11-24",
+    "date": "2026-12-17",
     "tags": [
       "MobaXterm",
       "SSH",
@@ -4271,7 +4422,7 @@ window.SEARCH_DATABASE = window.BLOG_SEARCH_INDEX = [
     "url": "tools.html#tool-finalshell",
     "externalUrl": "http://www.hostbuf.com/",
     "category": "工具导航 · 终端与远程运维工具",
-    "date": "2026-11-24",
+    "date": "2026-12-17",
     "tags": [
       "FinalShell",
       "SSH",
@@ -4291,7 +4442,7 @@ window.SEARCH_DATABASE = window.BLOG_SEARCH_INDEX = [
     "url": "tools.html#tool-aapanel-宝塔国际版",
     "externalUrl": "https://www.aapanel.com/new/download.html",
     "category": "工具导航 · 终端与远程运维工具",
-    "date": "2026-11-24",
+    "date": "2026-12-17",
     "tags": [
       "aaPanel",
       "宝塔面板",
@@ -4312,7 +4463,7 @@ window.SEARCH_DATABASE = window.BLOG_SEARCH_INDEX = [
     "url": "tools.html#tool-mqttx",
     "externalUrl": "https://mqttx.app/zh/downloads",
     "category": "工具导航 · 终端与远程运维工具",
-    "date": "2026-11-24",
+    "date": "2026-12-17",
     "tags": [
       "MQTTX",
       "MQTT",
@@ -4333,7 +4484,7 @@ window.SEARCH_DATABASE = window.BLOG_SEARCH_INDEX = [
     "url": "tools.html#tool-draw-io",
     "externalUrl": "https://app.diagrams.net/",
     "category": "工具导航 · 架构设计与思维导图",
-    "date": "2026-11-24",
+    "date": "2026-12-17",
     "tags": [
       "架构图",
       "流程图",
@@ -4352,7 +4503,7 @@ window.SEARCH_DATABASE = window.BLOG_SEARCH_INDEX = [
     "url": "tools.html#tool-pdmaner-元数建模",
     "externalUrl": "https://www.pdmaas.cn/Download",
     "category": "工具导航 · 架构设计与思维导图",
-    "date": "2026-11-24",
+    "date": "2026-12-17",
     "tags": [
       "PDManer",
       "数据库建模",
@@ -4372,7 +4523,7 @@ window.SEARCH_DATABASE = window.BLOG_SEARCH_INDEX = [
     "url": "tools.html#tool-dbeaver",
     "externalUrl": "https://dbeaver.io/download/",
     "category": "工具导航 · 架构设计与思维导图",
-    "date": "2026-11-24",
+    "date": "2026-12-17",
     "tags": [
       "DBeaver",
       "数据库管理",
@@ -4392,7 +4543,7 @@ window.SEARCH_DATABASE = window.BLOG_SEARCH_INDEX = [
     "url": "tools.html#tool-geek-uninstaller",
     "externalUrl": "https://geekuninstaller.com/",
     "category": "工具导航 · 系统优化与效率工具",
-    "date": "2026-11-24",
+    "date": "2026-12-17",
     "tags": [
       "Geek",
       "软件卸载",
@@ -4411,7 +4562,7 @@ window.SEARCH_DATABASE = window.BLOG_SEARCH_INDEX = [
     "url": "tools.html#tool-kms-在线激活服务-kms-cx",
     "externalUrl": "https://kms.cx/",
     "category": "工具导航 · 系统优化与效率工具",
-    "date": "2026-11-24",
+    "date": "2026-12-17",
     "tags": [
       "KMS",
       "Windows激活",
@@ -4431,7 +4582,7 @@ window.SEARCH_DATABASE = window.BLOG_SEARCH_INDEX = [
     "url": "tools.html#tool-flyenv",
     "externalUrl": "https://flyenv.com/download.html",
     "category": "工具导航 · 系统优化与效率工具",
-    "date": "2026-11-24",
+    "date": "2026-12-17",
     "tags": [
       "FlyEnv",
       "开发环境",
@@ -4452,7 +4603,7 @@ window.SEARCH_DATABASE = window.BLOG_SEARCH_INDEX = [
     "url": "tools.html#tool-winrar-官方中文网",
     "externalUrl": "https://www.winrar.com.cn/",
     "category": "工具导航 · 系统优化与效率工具",
-    "date": "2026-11-24",
+    "date": "2026-12-17",
     "tags": [
       "WinRAR",
       "压缩工具",
@@ -4473,7 +4624,7 @@ window.SEARCH_DATABASE = window.BLOG_SEARCH_INDEX = [
     "url": "tools.html#tool-cloudconvert-svg-to-ico",
     "externalUrl": "https://cloudconvert.com/svg-to-ico",
     "category": "工具导航 · 图像与多媒体处理",
-    "date": "2026-11-24",
+    "date": "2026-12-17",
     "tags": [
       "SVG",
       "ICO",
@@ -4492,7 +4643,7 @@ window.SEARCH_DATABASE = window.BLOG_SEARCH_INDEX = [
     "url": "tools.html#tool-tinify-tinypng-中文网",
     "externalUrl": "https://tinify.cn/",
     "category": "工具导航 · 图像与多媒体处理",
-    "date": "2026-11-24",
+    "date": "2026-12-17",
     "tags": [
       "Tinify",
       "TinyPNG",
@@ -4512,7 +4663,7 @@ window.SEARCH_DATABASE = window.BLOG_SEARCH_INDEX = [
     "url": "tools.html#tool-hills-lite-emby-jellyfin-客户端",
     "externalUrl": "https://apps.microsoft.com/detail/9nxnzfrllwzx?hl=zh-CN&gl=CN",
     "category": "工具导航 · 图像与多媒体处理",
-    "date": "2026-11-24",
+    "date": "2026-12-17",
     "tags": [
       "HillsLite",
       "Emby",
@@ -4532,7 +4683,7 @@ window.SEARCH_DATABASE = window.BLOG_SEARCH_INDEX = [
     "url": "tools.html#tool-ffmpeg",
     "externalUrl": "https://www.ffmpeg.org/",
     "category": "工具导航 · 图像与多媒体处理",
-    "date": "2026-11-24",
+    "date": "2026-12-17",
     "tags": [
       "FFmpeg",
       "音视频处理",
@@ -4552,7 +4703,7 @@ window.SEARCH_DATABASE = window.BLOG_SEARCH_INDEX = [
     "url": "tools.html#tool-ippure-ip-纯净度检测",
     "externalUrl": "https://ippure.com/",
     "category": "工具导航 · 网络诊断与安全检测",
-    "date": "2026-11-24",
+    "date": "2026-12-17",
     "tags": [
       "IPPure",
       "IP查询",
@@ -4572,7 +4723,7 @@ window.SEARCH_DATABASE = window.BLOG_SEARCH_INDEX = [
     "url": "tools.html#tool-cloudflare-优选-ip-节点库-090227-xyz",
     "externalUrl": "https://cf.090227.xyz/",
     "category": "工具导航 · 网络诊断与安全检测",
-    "date": "2026-11-24",
+    "date": "2026-12-17",
     "tags": [
       "Cloudflare",
       "CF优选",
@@ -4592,7 +4743,7 @@ window.SEARCH_DATABASE = window.BLOG_SEARCH_INDEX = [
     "url": "node-vle.html",
     "externalUrl": "",
     "category": "独立工具 · 网络与部署运维",
-    "date": "2026-11-24",
+    "date": "2026-12-17",
     "tags": [
       "VLESS",
       "节点生成器",
@@ -4610,7 +4761,7 @@ window.SEARCH_DATABASE = window.BLOG_SEARCH_INDEX = [
     "url": "nav.html#github-fnm",
     "externalUrl": "https://github.com/Schniz/fnm",
     "category": "GitHub 导航 · Node.js 版本管理",
-    "date": "2026-11-24",
+    "date": "2026-12-17",
     "tags": [
       "Rust",
       "Node.js",
@@ -4629,7 +4780,7 @@ window.SEARCH_DATABASE = window.BLOG_SEARCH_INDEX = [
     "url": "nav.html#github-nvm",
     "externalUrl": "https://github.com/nvm-sh/nvm",
     "category": "GitHub 导航 · Node.js 版本管理",
-    "date": "2026-11-24",
+    "date": "2026-12-17",
     "tags": [
       "Shell",
       "Bash",
@@ -4648,7 +4799,7 @@ window.SEARCH_DATABASE = window.BLOG_SEARCH_INDEX = [
     "url": "nav.html#github-ventoy",
     "externalUrl": "https://github.com/ventoy/Ventoy",
     "category": "GitHub 导航 · 系统与装机利器",
-    "date": "2026-11-24",
+    "date": "2026-12-17",
     "tags": [
       "Ventoy",
       "启动盘",
@@ -4668,7 +4819,7 @@ window.SEARCH_DATABASE = window.BLOG_SEARCH_INDEX = [
     "url": "nav.html#github-lky-officetools",
     "externalUrl": "https://github.com/OdysseusYuan/LKY_OfficeTools",
     "category": "GitHub 导航 · 系统与装机利器",
-    "date": "2026-11-24",
+    "date": "2026-12-17",
     "tags": [
       "Office",
       "LKY",
@@ -4688,7 +4839,7 @@ window.SEARCH_DATABASE = window.BLOG_SEARCH_INDEX = [
     "url": "nav.html#github-fail2ban",
     "externalUrl": "https://github.com/fail2ban/fail2ban",
     "category": "GitHub 导航 · 服务器安全与防护",
-    "date": "2026-11-24",
+    "date": "2026-12-17",
     "tags": [
       "Fail2Ban",
       "Linux安全",
@@ -4708,7 +4859,7 @@ window.SEARCH_DATABASE = window.BLOG_SEARCH_INDEX = [
     "url": "nav.html#github-acme-sh",
     "externalUrl": "https://github.com/acmesh-official/acme.sh",
     "category": "GitHub 导航 · 服务器安全与防护",
-    "date": "2026-11-24",
+    "date": "2026-12-17",
     "tags": [
       "acme.sh",
       "SSL证书",
@@ -4728,7 +4879,7 @@ window.SEARCH_DATABASE = window.BLOG_SEARCH_INDEX = [
     "url": "nav.html#github-lit",
     "externalUrl": "https://lit.dev/",
     "category": "GitHub 导航 · 前端开发与 Web Components",
-    "date": "2026-11-24",
+    "date": "2026-12-17",
     "tags": [
       "Lit",
       "WebComponents",
@@ -4749,7 +4900,7 @@ window.SEARCH_DATABASE = window.BLOG_SEARCH_INDEX = [
     "url": "nav.html#github-fingerprintjs",
     "externalUrl": "https://github.com/fingerprintjs/fingerprintjs",
     "category": "GitHub 导航 · 前端安全与设备识别",
-    "date": "2026-11-24",
+    "date": "2026-12-17",
     "tags": [
       "Fingerprint",
       "设备指纹",
@@ -4769,7 +4920,7 @@ window.SEARCH_DATABASE = window.BLOG_SEARCH_INDEX = [
     "url": "nav.html#github-cloudflarespeedtest",
     "externalUrl": "https://github.com/XIU2/CloudflareSpeedTest",
     "category": "GitHub 导航 · 网络加速与穿透工具",
-    "date": "2026-11-24",
+    "date": "2026-12-17",
     "tags": [
       "CloudflareSpeedTest",
       "Cloudflare",
@@ -4790,7 +4941,7 @@ window.SEARCH_DATABASE = window.BLOG_SEARCH_INDEX = [
     "url": "nav.html#github-frp",
     "externalUrl": "https://github.com/fatedier/frp",
     "category": "GitHub 导航 · 网络加速与穿透工具",
-    "date": "2026-11-24",
+    "date": "2026-12-17",
     "tags": [
       "frp",
       "内网穿透",
@@ -4810,7 +4961,7 @@ window.SEARCH_DATABASE = window.BLOG_SEARCH_INDEX = [
     "url": "nav.html#github-v2rayng",
     "externalUrl": "https://github.com/2dust/v2rayNG",
     "category": "GitHub 导航 · 网络加速与穿透工具",
-    "date": "2026-11-24",
+    "date": "2026-12-17",
     "tags": [
       "v2rayNG",
       "Android",
@@ -4831,7 +4982,7 @@ window.SEARCH_DATABASE = window.BLOG_SEARCH_INDEX = [
     "url": "nav.html#github-v2rayn",
     "externalUrl": "https://github.com/2dust/v2rayN",
     "category": "GitHub 导航 · 网络加速与穿透工具",
-    "date": "2026-11-24",
+    "date": "2026-12-17",
     "tags": [
       "v2rayN",
       "Windows",
@@ -4852,7 +5003,7 @@ window.SEARCH_DATABASE = window.BLOG_SEARCH_INDEX = [
     "url": "nav.html#github-edgetunnel",
     "externalUrl": "https://github.com/cmliu/edgetunnel",
     "category": "GitHub 导航 · 网络加速与穿透工具",
-    "date": "2026-11-24",
+    "date": "2026-12-17",
     "tags": [
       "edgetunnel",
       "Cloudflare",
@@ -4873,7 +5024,7 @@ window.SEARCH_DATABASE = window.BLOG_SEARCH_INDEX = [
     "url": "nav.html#github-multi-easygost",
     "externalUrl": "https://github.com/KANIKIG/Multi-EasyGost",
     "category": "GitHub 导航 · 网络加速与穿透工具",
-    "date": "2026-11-24",
+    "date": "2026-12-17",
     "tags": [
       "Gost",
       "端口转发",
@@ -4894,7 +5045,7 @@ window.SEARCH_DATABASE = window.BLOG_SEARCH_INDEX = [
     "url": "nav.html#github-actions-bbr-v3",
     "externalUrl": "https://github.com/byJoey/Actions-bbr-v3",
     "category": "GitHub 导航 · 网络加速与穿透工具",
-    "date": "2026-11-24",
+    "date": "2026-12-17",
     "tags": [
       "BBR",
       "BBRv3",
@@ -4914,7 +5065,7 @@ window.SEARCH_DATABASE = window.BLOG_SEARCH_INDEX = [
     "url": "nav.html#github-emqx",
     "externalUrl": "https://github.com/emqx/emqx",
     "category": "GitHub 导航 · 物联网与消息中间件",
-    "date": "2026-11-24",
+    "date": "2026-12-17",
     "tags": [
       "EMQX",
       "MQTT",
@@ -4936,7 +5087,7 @@ window.SEARCH_DATABASE = window.BLOG_SEARCH_INDEX = [
     "url": "nav.html#github-yt-dlp",
     "externalUrl": "https://github.com/yt-dlp/yt-dlp",
     "category": "GitHub 导航 · 媒体与下载工具",
-    "date": "2026-11-24",
+    "date": "2026-12-17",
     "tags": [
       "youtube",
       "下载",
@@ -4954,7 +5105,7 @@ window.SEARCH_DATABASE = window.BLOG_SEARCH_INDEX = [
     "url": "nav.html#github-kugoumusic-net",
     "externalUrl": "https://github.com/Linsxyx/KugouMusic.NET",
     "category": "GitHub 导航 · 媒体与下载工具",
-    "date": "2026-11-24",
+    "date": "2026-12-17",
     "tags": [
       "音乐",
       "酷狗",
@@ -4972,7 +5123,7 @@ window.SEARCH_DATABASE = window.BLOG_SEARCH_INDEX = [
     "url": "nav.html#github-landrop",
     "externalUrl": "https://github.com/LANDrop/LANDrop/releases",
     "category": "GitHub 导航 · 网络辅助与传输工具",
-    "date": "2026-11-24",
+    "date": "2026-12-17",
     "tags": [
       "局域网",
       "传输",
@@ -4984,50 +5135,18 @@ window.SEARCH_DATABASE = window.BLOG_SEARCH_INDEX = [
     "sections": []
   },
   {
-    "id": "file-fileupload-vue",
-    "type": "file",
-    "title": "FileUpload.vue",
-    "url": "files.html#file-fileupload-vue",
-    "externalUrl": "",
-    "category": "资源文件 · 前端组件",
-    "date": "2026-11-24",
-    "tags": [
-      "vue",
-      "前端组件"
-    ],
-    "summary": "Vue3 + Element Plus 文件上传组件源码（支持回显、批量与手动控制提交） (12.7 KB, undefined 行)",
-    "content": "FileUpload.vue Vue3 + Element Plus 文件上传组件源码（支持回显、批量与手动控制提交） 前端组件 vue",
-    "sections": []
-  },
-  {
-    "id": "file-queryform-vue",
-    "type": "file",
-    "title": "QueryForm.vue",
-    "url": "files.html#file-queryform-vue",
-    "externalUrl": "",
-    "category": "资源文件 · 前端组件",
-    "date": "2026-11-24",
-    "tags": [
-      "vue",
-      "前端组件"
-    ],
-    "summary": "Vue3 + Element Plus 查询表单通用封装组件源码（响应式布局与重置联动） (10.3 KB, undefined 行)",
-    "content": "QueryForm.vue Vue3 + Element Plus 查询表单通用封装组件源码（响应式布局与重置联动） 前端组件 vue",
-    "sections": []
-  },
-  {
     "id": "file-cf-worker-proxy-js",
     "type": "file",
     "title": "cf-worker-proxy.js",
     "url": "files.html#file-cf-worker-proxy-js",
     "externalUrl": "",
     "category": "资源文件 · 代码库",
-    "date": "2026-11-24",
+    "date": "2026-12-17",
     "tags": [
       "js",
       "代码库"
     ],
-    "summary": "Cloudflare Workers 静态托管与 GitHub Pages 完美无缝反向代理脚本（解决跨域、SEO、SRI拦截与乱码问题） (5.7 KB, undefined 行)",
+    "summary": "Cloudflare Workers 静态托管与 GitHub Pages 完美无缝反向代理脚本（解决跨域、SEO、SRI拦截与乱码问题） (5.8 KB, undefined 行)",
     "content": "cf-worker-proxy.js Cloudflare Workers 静态托管与 GitHub Pages 完美无缝反向代理脚本（解决跨域、SEO、SRI拦截与乱码问题） 代码库 js",
     "sections": []
   },
@@ -5038,13 +5157,45 @@ window.SEARCH_DATABASE = window.BLOG_SEARCH_INDEX = [
     "url": "files.html#file-ciphertool-ts",
     "externalUrl": "",
     "category": "资源文件 · 代码库",
-    "date": "2026-11-24",
+    "date": "2026-12-17",
     "tags": [
       "ts",
       "代码库"
     ],
-    "summary": "TypeScript 轻量可逆加密与混淆工具库源码（支持自定义口令、中文/Emoji、URL安全） (6.3 KB, undefined 行)",
+    "summary": "TypeScript 轻量可逆加密与混淆工具库源码（支持自定义口令、中文/Emoji、URL安全） (6.5 KB, undefined 行)",
     "content": "cipherTool.ts TypeScript 轻量可逆加密与混淆工具库源码（支持自定义口令、中文/Emoji、URL安全） 代码库 ts",
+    "sections": []
+  },
+  {
+    "id": "file-fileupload-vue",
+    "type": "file",
+    "title": "FileUpload.vue",
+    "url": "files.html#file-fileupload-vue",
+    "externalUrl": "",
+    "category": "资源文件 · 前端组件",
+    "date": "2026-12-17",
+    "tags": [
+      "vue",
+      "前端组件"
+    ],
+    "summary": "Vue3 + Element Plus 文件上传组件源码（支持回显、批量与手动控制提交） (13.2 KB, undefined 行)",
+    "content": "FileUpload.vue Vue3 + Element Plus 文件上传组件源码（支持回显、批量与手动控制提交） 前端组件 vue",
+    "sections": []
+  },
+  {
+    "id": "file-queryform-vue",
+    "type": "file",
+    "title": "QueryForm.vue",
+    "url": "files.html#file-queryform-vue",
+    "externalUrl": "",
+    "category": "资源文件 · 前端组件",
+    "date": "2026-12-17",
+    "tags": [
+      "vue",
+      "前端组件"
+    ],
+    "summary": "Vue3 + Element Plus 查询表单通用封装组件源码（响应式布局与重置联动） (10.7 KB, undefined 行)",
+    "content": "QueryForm.vue Vue3 + Element Plus 查询表单通用封装组件源码（响应式布局与重置联动） 前端组件 vue",
     "sections": []
   },
   {
@@ -5054,13 +5205,29 @@ window.SEARCH_DATABASE = window.BLOG_SEARCH_INDEX = [
     "url": "files.html#file-tools-js",
     "externalUrl": "",
     "category": "资源文件 · 代码库",
-    "date": "2026-11-24",
+    "date": "2026-12-17",
     "tags": [
       "js",
       "代码库"
     ],
-    "summary": "JavaScript 常用实用函数库合集（防抖节流、树递归、深拷贝、数据类型判断） (24.7 KB, undefined 行)",
+    "summary": "JavaScript 常用实用函数库合集（防抖节流、树递归、深拷贝、数据类型判断） (25.5 KB, undefined 行)",
     "content": "tools.js JavaScript 常用实用函数库合集（防抖节流、树递归、深拷贝、数据类型判断） 代码库 js",
+    "sections": []
+  },
+  {
+    "id": "file-wx-auth-guide-animation-html",
+    "type": "file",
+    "title": "wx-auth-guide-animation.html",
+    "url": "files.html#file-wx-auth-guide-animation-html",
+    "externalUrl": "",
+    "category": "资源文件 · 前端组件",
+    "date": "2026-12-17",
+    "tags": [
+      "html",
+      "前端组件"
+    ],
+    "summary": "微信订阅消息授权引导提示动画纯 HTML + CSS 源码（集中文案配置与节拍联动） (13.4 KB, undefined 行)",
+    "content": "wx-auth-guide-animation.html 微信订阅消息授权引导提示动画纯 HTML + CSS 源码（集中文案配置与节拍联动） 前端组件 html",
     "sections": []
   },
   {
@@ -5070,12 +5237,12 @@ window.SEARCH_DATABASE = window.BLOG_SEARCH_INDEX = [
     "url": "files.html#file-cf-ddns-sh",
     "externalUrl": "",
     "category": "资源文件 · Shell 脚本",
-    "date": "2026-11-24",
+    "date": "2026-12-17",
     "tags": [
       "sh",
       "Shell 脚本"
     ],
-    "summary": "Cloudflare DDNS 动态域名解析自动检测与同步脚本（支持 IPv4/IPv6、缓存与定时任务） (7.1 KB, undefined 行)",
+    "summary": "Cloudflare DDNS 动态域名解析自动检测与同步脚本（支持 IPv4/IPv6、缓存与定时任务） (7.3 KB, undefined 行)",
     "content": "cf-ddns.sh Cloudflare DDNS 动态域名解析自动检测与同步脚本（支持 IPv4/IPv6、缓存与定时任务） Shell 脚本 sh",
     "sections": []
   },
@@ -5086,12 +5253,12 @@ window.SEARCH_DATABASE = window.BLOG_SEARCH_INDEX = [
     "url": "files.html#file-frps-sh",
     "externalUrl": "",
     "category": "资源文件 · Shell 脚本",
-    "date": "2026-11-24",
+    "date": "2026-12-17",
     "tags": [
       "sh",
       "Shell 脚本"
     ],
-    "summary": "FRP 内网穿透服务端 Linux 一键自动化安装、配置与 Systemd 管理脚本 (29.1 KB, undefined 行)",
+    "summary": "FRP 内网穿透服务端 Linux 一键自动化安装、配置与 Systemd 管理脚本 (29.9 KB, undefined 行)",
     "content": "frps.sh FRP 内网穿透服务端 Linux 一键自动化安装、配置与 Systemd 管理脚本 Shell 脚本 sh",
     "sections": []
   },
@@ -5102,29 +5269,13 @@ window.SEARCH_DATABASE = window.BLOG_SEARCH_INDEX = [
     "url": "files.html#file-xray-sh",
     "externalUrl": "",
     "category": "资源文件 · Shell 脚本",
-    "date": "2026-11-24",
+    "date": "2026-12-17",
     "tags": [
       "sh",
       "Shell 脚本"
     ],
-    "summary": "Xray Core 核心网络代理服务一键安装与证书部署脚本 (25.0 KB, undefined 行)",
+    "summary": "Xray Core 核心网络代理服务一键安装与证书部署脚本 (30.8 KB, undefined 行)",
     "content": "xray.sh Xray Core 核心网络代理服务一键安装与证书部署脚本 Shell 脚本 sh",
-    "sections": []
-  },
-  {
-    "id": "file-renametool-bat",
-    "type": "file",
-    "title": "RenameTool.bat",
-    "url": "files.html#file-renametool-bat",
-    "externalUrl": "",
-    "category": "资源文件 · Windows 批处理",
-    "date": "2026-11-24",
-    "tags": [
-      "bat",
-      "Windows 批处理"
-    ],
-    "summary": "Windows 批量修改文件名与文件夹名自动化批处理工具（支持递归与特殊字符防破坏） (3.1 KB, undefined 行)",
-    "content": "RenameTool.bat Windows 批量修改文件名与文件夹名自动化批处理工具（支持递归与特殊字符防破坏） Windows 批处理 bat",
     "sections": []
   },
   {
@@ -5134,7 +5285,7 @@ window.SEARCH_DATABASE = window.BLOG_SEARCH_INDEX = [
     "url": "files.html#file-cmd-proxy-bat",
     "externalUrl": "",
     "category": "资源文件 · Windows 批处理",
-    "date": "2026-11-24",
+    "date": "2026-12-17",
     "tags": [
       "bat",
       "Windows 批处理"
@@ -5150,7 +5301,7 @@ window.SEARCH_DATABASE = window.BLOG_SEARCH_INDEX = [
     "url": "files.html#file-cmd-proxy-agy-bat",
     "externalUrl": "",
     "category": "资源文件 · Windows 批处理",
-    "date": "2026-11-24",
+    "date": "2026-12-17",
     "tags": [
       "bat",
       "Windows 批处理"
@@ -5160,35 +5311,35 @@ window.SEARCH_DATABASE = window.BLOG_SEARCH_INDEX = [
     "sections": []
   },
   {
+    "id": "file-renametool-bat",
+    "type": "file",
+    "title": "RenameTool.bat",
+    "url": "files.html#file-renametool-bat",
+    "externalUrl": "",
+    "category": "资源文件 · Windows 批处理",
+    "date": "2026-12-17",
+    "tags": [
+      "bat",
+      "Windows 批处理"
+    ],
+    "summary": "Windows 批量修改文件名与文件夹名自动化批处理工具（支持递归与特殊字符防破坏） (3.2 KB, undefined 行)",
+    "content": "RenameTool.bat Windows 批量修改文件名与文件夹名自动化批处理工具（支持递归与特殊字符防破坏） Windows 批处理 bat",
+    "sections": []
+  },
+  {
     "id": "file-windows-activation-bat",
     "type": "file",
     "title": "windows_activation.bat",
     "url": "files.html#file-windows-activation-bat",
     "externalUrl": "",
     "category": "资源文件 · Windows 批处理",
-    "date": "2026-11-24",
+    "date": "2026-12-17",
     "tags": [
       "bat",
       "Windows 批处理"
     ],
-    "summary": "Windows 系统一键 KMS 激活与密钥配置批处理脚本 (217 B, undefined 行)",
+    "summary": "Windows 系统一键 KMS 激活与密钥配置批处理脚本 (229 B, undefined 行)",
     "content": "windows_activation.bat Windows 系统一键 KMS 激活与密钥配置批处理脚本 Windows 批处理 bat",
-    "sections": []
-  },
-  {
-    "id": "file-imghandle-jpg-zip",
-    "type": "file",
-    "title": "ImgHandle_jpg.zip",
-    "url": "files.html#file-imghandle-jpg-zip",
-    "externalUrl": "",
-    "category": "资源文件 · 压缩资源包",
-    "date": "2026-11-24",
-    "tags": [
-      "zip",
-      "压缩资源包"
-    ],
-    "summary": "Photoshop 批量压缩 JPG 图片 ExtendScript 脚本与动作资源包 (1.7 KB, undefined 行)",
-    "content": "ImgHandle_jpg.zip Photoshop 批量压缩 JPG 图片 ExtendScript 脚本与动作资源包 压缩资源包 zip",
     "sections": []
   },
   {
@@ -5198,7 +5349,7 @@ window.SEARCH_DATABASE = window.BLOG_SEARCH_INDEX = [
     "url": "files.html#file-curvecharts-rar",
     "externalUrl": "",
     "category": "资源文件 · 压缩资源包",
-    "date": "2026-11-24",
+    "date": "2026-12-17",
     "tags": [
       "rar",
       "压缩资源包"
@@ -5208,13 +5359,29 @@ window.SEARCH_DATABASE = window.BLOG_SEARCH_INDEX = [
     "sections": []
   },
   {
+    "id": "file-imghandle-jpg-zip",
+    "type": "file",
+    "title": "ImgHandle_jpg.zip",
+    "url": "files.html#file-imghandle-jpg-zip",
+    "externalUrl": "",
+    "category": "资源文件 · 压缩资源包",
+    "date": "2026-12-17",
+    "tags": [
+      "zip",
+      "压缩资源包"
+    ],
+    "summary": "Photoshop 批量压缩 JPG 图片 ExtendScript 脚本与动作资源包 (1.7 KB, undefined 行)",
+    "content": "ImgHandle_jpg.zip Photoshop 批量压缩 JPG 图片 ExtendScript 脚本与动作资源包 压缩资源包 zip",
+    "sections": []
+  },
+  {
     "id": "file-优惠券弹框组件-zip",
     "type": "file",
     "title": "优惠券弹框组件.zip",
     "url": "files.html#file-优惠券弹框组件-zip",
     "externalUrl": "",
     "category": "资源文件 · 压缩资源包",
-    "date": "2026-11-24",
+    "date": "2026-12-17",
     "tags": [
       "zip",
       "压缩资源包"

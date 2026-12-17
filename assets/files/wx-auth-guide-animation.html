@@ -1,0 +1,482 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>授权引导纯CSS动效</title>
+    <script>
+      /**
+       * 公共文案配置区（只需修改这里即可更新全页文字）
+       */
+      const AUTH_GUIDE_CONFIG = {
+        title: "需要您的授权",
+        subtitle: "为了提供更好的服务，请在下面的提示框内操作：",
+        noticeName: "退款成功通知", // 核心消息名称（会同步更新步骤01和弹窗内的消息名）
+        step1Prefix: "先“打开”",
+        step2Text: "然后点击“允许”",
+        dialogHeader: "发送一次以下消息",
+        keepChoiceText: "总是保持以上选择",
+        rejectBtnText: "拒绝",
+        allowBtnText: "允许",
+      };
+    </script>
+    <style>
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+        font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", sans-serif;
+      }
+
+      body {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        min-height: 100vh;
+        background: #333;
+      }
+
+      /* 整体引导容器 */
+      .auth-guide-container {
+        width: 340px;
+        padding: 26px 20px 24px;
+        border-radius: 16px;
+        background: linear-gradient(180deg, #eef6ea 0%, #f7f8f5 35%, #f7f7f7 100%);
+        text-align: center;
+        position: relative;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+      }
+
+      /* 顶部精致铃铛图标 */
+      .top-icon {
+        width: 52px;
+        height: 48px;
+        margin: 0 auto 8px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+      }
+
+      /* 标题区 */
+      .title {
+        font-size: 20px;
+        font-weight: 700;
+        color: #1a1a1a;
+        margin-bottom: 8px;
+      }
+      .subtitle {
+        font-size: 13px;
+        color: #888888;
+        margin-bottom: 22px;
+      }
+
+      /* 步骤说明行 */
+      .step-list {
+        width: 260px;
+        margin: 0 auto 20px;
+        text-align: left;
+      }
+      .step-item {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 14px;
+        font-size: 15px;
+        color: #888888;
+      }
+      .step-left {
+        display: flex;
+        align-items: center;
+      }
+      .step-num {
+        font-weight: 700;
+        font-size: 16px;
+        color: #1a1a1a;
+        margin-right: 10px;
+      }
+
+      /* 通用开关样式 */
+      .switch {
+        width: 40px;
+        height: 22px;
+        background: #e5e5e5;
+        border-radius: 11px;
+        padding: 2px;
+        position: relative;
+        animation: switchBgAnim 3.2s infinite ease-in-out;
+      }
+      .switch-dot {
+        width: 18px;
+        height: 18px;
+        background: #ffffff;
+        border-radius: 50%;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15);
+        animation: switchDotAnim 3.2s infinite ease-in-out;
+      }
+
+      /* 步骤2右侧的“允许”小标签 */
+      .mini-allow-btn {
+        padding: 4px 12px;
+        background: #ededed;
+        color: #999;
+        font-size: 12px;
+        font-weight: 600;
+        border-radius: 4px;
+        animation: miniBtnAnim 3.2s infinite ease-in-out;
+      }
+
+      /* 模拟微信原生弹窗卡片 */
+      .mock-dialog {
+        background: #f5f5f5;
+        border-radius: 14px;
+        padding: 18px 16px 16px;
+        text-align: left;
+        border: none;
+        box-shadow:
+          0 12px 32px rgba(0, 0, 0, 0.14),
+          0 4px 12px rgba(0, 0, 0, 0.08);
+        margin-bottom: 0;
+      }
+      .dialog-header {
+        font-size: 13px;
+        font-weight: 600;
+        color: #333;
+        margin-bottom: 16px;
+      }
+      .dialog-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 10px 0;
+        border-top: 1px solid #e6e6e6;
+        border-bottom: 1px solid #e6e6e6;
+        margin-bottom: 12px;
+      }
+      .dialog-row-text {
+        font-size: 14px;
+        color: #333;
+      }
+
+      /* 总是保持以上选择 */
+      .keep-choice {
+        display: flex;
+        align-items: center;
+        font-size: 12px;
+        color: #888;
+        margin-bottom: 16px;
+      }
+      .check-icon {
+        width: 14px;
+        height: 14px;
+        background: #5cb85c;
+        border-radius: 50%;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        margin-right: 6px;
+        color: #fff;
+        font-size: 9px;
+      }
+
+      /* 底部双按钮 */
+      .dialog-actions {
+        display: flex;
+        gap: 10px;
+      }
+      .btn {
+        flex: 1;
+        height: 34px;
+        line-height: 34px;
+        text-align: center;
+        border-radius: 6px;
+        font-size: 13px;
+        font-weight: 600;
+      }
+      .btn-reject {
+        background: #e6e6e6;
+        color: #666;
+      }
+      .btn-allow {
+        background: #e6e6e6;
+        color: #999;
+        position: relative;
+        animation: dialogAllowAnim 3.2s infinite ease-in-out;
+      }
+
+      /* 底部绿色渐变箭头 */
+      .bottom-arrow {
+        width: 44px;
+        height: 38px;
+        margin: 14px auto 0;
+        animation: arrowBounce 1.2s infinite ease-in-out;
+      }
+
+      /* ================= 关键帧动画定义 ================= */
+      @keyframes switchBgAnim {
+        0%,
+        15% {
+          background: #e5e5e5;
+        }
+        25%,
+        85% {
+          background: #07c160;
+        }
+        95%,
+        100% {
+          background: #e5e5e5;
+        }
+      }
+
+      @keyframes switchDotAnim {
+        0%,
+        15% {
+          transform: translateX(0);
+        }
+        25%,
+        85% {
+          transform: translateX(18px);
+        }
+        95%,
+        100% {
+          transform: translateX(0);
+        }
+      }
+
+      @keyframes miniBtnAnim {
+        0%,
+        22% {
+          background: #ededed;
+          color: #999;
+          transform: scale(1);
+        }
+        28%,
+        45% {
+          background: #e1f5ea;
+          color: #07c160;
+          transform: scale(1);
+        }
+        52% {
+          background: #07c160;
+          color: #fff;
+          transform: scale(0.92);
+        }
+        58%,
+        85% {
+          background: #e1f5ea;
+          color: #07c160;
+          transform: scale(1);
+        }
+        95%,
+        100% {
+          background: #ededed;
+          color: #999;
+          transform: scale(1);
+        }
+      }
+
+      @keyframes dialogAllowAnim {
+        0%,
+        22% {
+          background: #e6e6e6;
+          color: #999;
+          transform: scale(1);
+        }
+        28%,
+        45% {
+          background: #07c160;
+          color: #ffffff;
+          transform: scale(1);
+        }
+        52% {
+          background: #06ad56;
+          color: #ffffff;
+          transform: scale(0.93);
+          box-shadow: 0 0 0 4px rgba(7, 193, 96, 0.25);
+        }
+        58%,
+        85% {
+          background: #07c160;
+          color: #ffffff;
+          transform: scale(1);
+          box-shadow: none;
+        }
+        95%,
+        100% {
+          background: #e6e6e6;
+          color: #999;
+          transform: scale(1);
+        }
+      }
+
+      @keyframes arrowBounce {
+        0%,
+        100% {
+          transform: translateY(0);
+          opacity: 0.85;
+        }
+        50% {
+          transform: translateY(5px);
+          opacity: 1;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="auth-guide-container">
+      <!-- 顶部精致铃铛图标 -->
+      <div class="top-icon">
+        <svg viewBox="0 0 64 56" width="52" height="46" style="overflow: visible">
+          <defs>
+            <linearGradient id="bellBodyGrad" x1="20%" y1="0%" x2="85%" y2="100%">
+              <stop offset="0%" stop-color="#c5ec76" />
+              <stop offset="55%" stop-color="#96d64b" />
+              <stop offset="100%" stop-color="#76bd32" />
+            </linearGradient>
+            <linearGradient id="bellTopGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#b4e362" />
+              <stop offset="100%" stop-color="#79be36" />
+            </linearGradient>
+            <linearGradient id="bellRimGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#f7d399" />
+              <stop offset="50%" stop-color="#f3c178" />
+              <stop offset="100%" stop-color="#e8ac5c" />
+            </linearGradient>
+            <filter id="bellShadow" x="-20%" y="-20%" width="140%" height="140%">
+              <feDropShadow
+                dx="0"
+                dy="3"
+                stdDeviation="2.5"
+                flood-color="#76bd32"
+                flood-opacity="0.22"
+              />
+            </filter>
+          </defs>
+
+          <!-- 外围淡淡的斜向环绕光轨 -->
+          <ellipse
+            cx="32"
+            cy="28"
+            rx="26"
+            ry="8"
+            transform="rotate(-14 32 28)"
+            fill="none"
+            stroke="#c8e6a0"
+            stroke-width="1.4"
+            stroke-dasharray="36 14"
+            opacity="0.7"
+          />
+          <circle cx="53" cy="22" r="1.8" fill="#bce384" opacity="0.85" />
+
+          <!-- 铃铛主体 -->
+          <g transform="rotate(10 32 28)" filter="url(#bellShadow)">
+            <circle cx="32" cy="8.5" r="4" fill="url(#bellTopGrad)" />
+            <path
+              d="M 20 22 C 20 14, 25 10.5, 32 10.5 C 39 10.5, 44 14, 44 22 L 46.5 34.5 L 17.5 34.5 Z"
+              fill="url(#bellBodyGrad)"
+            />
+            <path
+              d="M 23.5 21 C 23.5 16.5, 26.2 13.5, 29.5 13"
+              fill="none"
+              stroke="#e6f9b8"
+              stroke-width="2.2"
+              stroke-linecap="round"
+              opacity="0.75"
+            />
+            <path d="M 27.5 40.5 A 4.8 4.8 0 0 0 36.5 40.5 Z" fill="#e2a352" />
+            <rect x="14.5" y="33.5" width="35" height="6.8" rx="3.4" fill="url(#bellRimGrad)" />
+            <line
+              x1="17.5"
+              y1="35"
+              x2="46.5"
+              y2="35"
+              stroke="#fde8c4"
+              stroke-width="1"
+              stroke-linecap="round"
+              opacity="0.8"
+            />
+          </g>
+        </svg>
+      </div>
+
+      <!-- 标题 -->
+      <div class="title" id="cfg-title">需要您的授权</div>
+      <div class="subtitle" id="cfg-subtitle">为了提供更好的服务，请在下面的提示框内操作：</div>
+
+      <!-- 步骤 01 & 02 -->
+      <div class="step-list">
+        <div class="step-item">
+          <div class="step-left">
+            <span class="step-num">01</span>
+            <span id="cfg-step1">先“打开”退款成功通知</span>
+          </div>
+          <div class="switch">
+            <div class="switch-dot"></div>
+          </div>
+        </div>
+
+        <div class="step-item">
+          <div class="step-left">
+            <span class="step-num">02</span>
+            <span id="cfg-step2">然后点击“允许”</span>
+          </div>
+          <div class="mini-allow-btn" id="cfg-mini-allow">允许</div>
+        </div>
+      </div>
+
+      <!-- 模拟系统提示框 -->
+      <div class="mock-dialog">
+        <div class="dialog-header" id="cfg-dialog-header">发送一次以下消息</div>
+
+        <div class="dialog-row">
+          <span class="dialog-row-text" id="cfg-notice-name">退款成功通知</span>
+          <div class="switch">
+            <div class="switch-dot"></div>
+          </div>
+        </div>
+
+        <div class="keep-choice">
+          <span class="check-icon">✓</span>
+          <span id="cfg-keep-choice">总是保持以上选择</span>
+        </div>
+
+        <div class="dialog-actions">
+          <div class="btn btn-reject" id="cfg-btn-reject">拒绝</div>
+          <div class="btn btn-allow" id="cfg-btn-allow">允许</div>
+        </div>
+      </div>
+
+      <!-- 底部绿色渐变箭头 -->
+      <div class="bottom-arrow">
+        <svg viewBox="0 0 44 38" width="44" height="38" style="display: block">
+          <defs>
+            <linearGradient id="fanArrowGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#a5d6a7" stop-opacity="0.1" />
+              <stop offset="45%" stop-color="#66bb6a" stop-opacity="0.6" />
+              <stop offset="100%" stop-color="#43a047" stop-opacity="1" />
+            </linearGradient>
+          </defs>
+          <path
+            d="M 11 0 L 17 23 L 6 23 L 22 37 L 38 23 L 27 23 L 33 0 Z"
+            fill="url(#fanArrowGrad)"
+          />
+        </svg>
+      </div>
+    </div>
+
+    <script>
+      // 将顶部公共文案配置渲染到页面
+      (function applyAuthGuideConfig(cfg) {
+        document.getElementById("cfg-title").textContent = cfg.title;
+        document.getElementById("cfg-subtitle").textContent = cfg.subtitle;
+        document.getElementById("cfg-step1").textContent = cfg.step1Prefix + cfg.noticeName;
+        document.getElementById("cfg-step2").textContent = cfg.step2Text;
+        document.getElementById("cfg-mini-allow").textContent = cfg.allowBtnText;
+        document.getElementById("cfg-dialog-header").textContent = cfg.dialogHeader;
+        document.getElementById("cfg-notice-name").textContent = cfg.noticeName;
+        document.getElementById("cfg-keep-choice").textContent = cfg.keepChoiceText;
+        document.getElementById("cfg-btn-reject").textContent = cfg.rejectBtnText;
+        document.getElementById("cfg-btn-allow").textContent = cfg.allowBtnText;
+      })(AUTH_GUIDE_CONFIG);
+    </script>
+  </body>
+</html>

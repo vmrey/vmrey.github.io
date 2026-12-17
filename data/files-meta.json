@@ -1,4 +1,8 @@
 {
+  "wx-auth-guide-animation.html": {
+    "desc": "微信订阅消息授权引导提示动画纯 HTML + CSS 源码（集中文案配置与节拍联动）",
+    "category": "前端组件"
+  },
   "FileUpload.vue": {
     "desc": "Vue3 + Element Plus 文件上传组件源码（支持回显、批量与手动控制提交）",
     "category": "前端组件"

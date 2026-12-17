@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>WPS 国际版免登录离线使用：Office 配置工具离线特殊兼容设置指南 - vmrey.github.io</title>
+  <meta name="description" content="通过 Windows 中的 WPS Office 配置工具开启“离线特殊兼容”，勾选兼容离线状态下的未登录使用方式，实现 WPS 国际版本地文档免登录使用。">
+  <meta name="keywords" content="WPS, Office, Windows, 免登录, 离线使用, 配置工具">
+  <meta name="author" content="vmrey">
+  <meta name="robots" content="index, follow">
+  <meta name="google-site-verification" content="Vi8ircfK8SuZNzZBrtU7av_aXeiUKrLDKgef-84unTM">
+  <link rel="canonical" href="https://vmrey.github.io/posts/wps-offline-2f0d.html">
+  <link rel="alternate" type="application/rss+xml" title="vmrey.github.io RSS 订阅源" href="https://vmrey.github.io/feed.xml">
+  <link rel="alternate" type="text/plain" title="LLMs.txt AI 知识索引" href="https://vmrey.github.io/llms.txt">
+  <link rel="icon" type="image/svg+xml" href="../favicon.svg">
+
+  <!-- Open Graph 社交卡片 (微信/QQ/Telegram/GitHub) -->
+  <meta property="og:site_name" content="vmrey's Blog">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="WPS 国际版免登录离线使用：Office 配置工具离线特殊兼容设置指南 - vmrey.github.io">
+  <meta property="og:description" content="通过 Windows 中的 WPS Office 配置工具开启“离线特殊兼容”，勾选兼容离线状态下的未登录使用方式，实现 WPS 国际版本地文档免登录使用。">
+  <meta property="og:url" content="https://vmrey.github.io/posts/wps-offline-2f0d.html">
+  <meta property="og:image" content="https://vmrey.github.io/favicon.svg">
+
+  <!-- Twitter / X 社交卡片 -->
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="WPS 国际版免登录离线使用：Office 配置工具离线特殊兼容设置指南 - vmrey.github.io">
+  <meta name="twitter:description" content="通过 Windows 中的 WPS Office 配置工具开启“离线特殊兼容”，勾选兼容离线状态下的未登录使用方式，实现 WPS 国际版本地文档免登录使用。">
+  <meta name="twitter:image" content="https://vmrey.github.io/favicon.svg">
+
+  <!-- 页面绘制前同步初始化深浅色主题，彻底杜绝首屏白屏闪烁 (Anti-FOUC) -->
+  <script>
+    (function() {
+      try {
+        var t = localStorage.getItem('theme');
+        if (!t) {
+          var isDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+          t = isDark ? 'dark' : 'light';
+        }
+        document.documentElement.setAttribute('data-theme', t);
+      } catch(e) {}
+    })();
+  </script>
+  
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    "headline": "WPS 国际版免登录离线使用：Office 配置工具离线特殊兼容设置指南",
+    "description": "通过 Windows 中的 WPS Office 配置工具开启“离线特殊兼容”，勾选兼容离线状态下的未登录使用方式，实现 WPS 国际版本地文档免登录使用。",
+    "datePublished": "2026-12-17",
+    "dateModified": "2026-12-17",
+    "author": {
+      "@type": "Person",
+      "name": "vmrey",
+      "url": "https://vmrey.github.io/about.html"
+    },
+    "publisher": {
+      "@type": "Organization",
+      "name": "vmrey.github.io",
+      "logo": {
+        "@type": "ImageObject",
+        "url": "https://vmrey.github.io/favicon.svg"
+      }
+    },
+    "mainEntityOfPage": {
+      "@type": "WebPage",
+      "@id": "https://vmrey.github.io/posts/wps-offline-2f0d.html"
+    },
+    "keywords": "WPS, Office, Windows, 免登录, 离线使用, 配置工具",
+    "articleSection": "效率工具与软件"
+  }
+  </script>
+  <link rel="stylesheet" href="../css/style.css?v=20261124a">
+  <link rel="stylesheet" href="../css/prism.css?v=20261124a">
+</head>
+<body>
+
+  <!-- 移动端顶部标题导航条 -->
+  <div class="mobile-header">
+    <div class="mobile-title-wrap">
+      <svg class="mobile-book-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+        <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+        <line x1="9" y1="7" x2="15" y2="7"></line>
+        <line x1="9" y1="11" x2="13" y2="11"></line>
+      </svg>
+      <div class="mobile-title">vmrey.github.io</div>
+    </div>
+    <button id="menu-toggle-btn" class="menu-toggle-btn" aria-label="切换侧边栏菜单">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="3" y1="12" x2="21" y2="12"></line>
+        <line x1="3" y1="6" x2="21" y2="6"></line>
+        <line x1="3" y1="18" x2="21" y2="18"></line>
+      </svg>
+    </button>
+  </div>
+
+  <div id="sidebar-overlay" class="sidebar-overlay"></div>
+
+  <div class="app-layout">
+    
+    <!-- 左侧常驻导航 -->
+    <aside class="app-sidebar" id="app-sidebar">
+      <!-- 顶部固定区域：Logo、标题与全局搜索 -->
+      <div class="sidebar-header-section">
+        <div class="sidebar-header-row">
+          <a href="../index.html" class="sidebar-brand">
+            <div class="sidebar-avatar" title="vmrey.github.io 博客">
+              <svg class="sidebar-avatar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+                <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+                <line x1="9" y1="7" x2="15" y2="7"></line>
+                <line x1="9" y1="11" x2="13" y2="11"></line>
+              </svg>
+            </div>
+            <div class="sidebar-info">
+              <div class="sidebar-name">vmrey.github.io</div>
+              <div class="sidebar-tagline">构建工具，写干净的代码</div>
+            </div>
+          </a>
+          <button type="button" id="sidebar-collapse-btn" class="sidebar-collapse-btn" title="折叠/展开侧边栏 (PC)" aria-label="折叠侧边栏">
+            <svg class="collapse-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="15 18 9 12 15 6"></polyline>
+            </svg>
+          </button>
+        </div>
+
+        <!-- 左侧全局搜索快捷入口 (支持 ⌘K) -->
+        <button class="sidebar-search-btn open-search-modal" type="button" title="全站深度全文搜索 (Cmd+K)">
+          <span class="search-btn-left">
+            <svg class="search-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <span class="search-btn-text">全文搜索...</span>
+          </span>
+          <kbd class="kbd-badge">⌘K</kbd>
+        </button>
+      </div>
+
+      <!-- 侧边栏菜单列表 -->
+      <div class="sidebar-nav-body">
+        <!-- 导航分组 1：分类专栏 (支持多层级子专栏) -->
+        <div class="sidebar-nav-group">
+          <div class="nav-group-title">文章专栏</div>
+          
+          <!-- 全部文章 -->
+          <a href="../index.html" class="sidebar-nav-item  category-filter-btn" data-tag="all" data-label="全部文章" title="全部文章">
+            <span class="nav-item-left">
+              <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
+              <span class="nav-item-text">全部文章</span>
+            </span>
+          </a>
+
+          <!-- 专栏：前端开发 -->
+          <div class="nav-item-tree">
+            <div class="tree-header-row">
+              <a href="../index.html?tag=%E5%89%8D%E7%AB%AF%E5%BC%80%E5%8F%91" class="sidebar-nav-item category-filter-btn" data-tag="前端开发" data-label="前端开发" title="前端开发">
+                <span class="nav-item-left">
+                  <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg>
+                  <span class="nav-item-text">前端开发</span>
+                </span>
+              </a>
+              <button type="button" class="subtree-toggle-btn" aria-label="展开或折叠前端开发子菜单" title="展开或折叠前端开发">
+                <svg class="chevron-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+              </button>
+            </div>
+            <div class="nav-subtree">
+              <a href="../index.html?tag=Vue" class="subtree-item category-filter-btn" data-tag="Vue" data-label="Vue 与组件" title="Vue 与组件">
+                <span class="subtree-item-left">
+                  <span class="subtree-item-dot"></span>
+                  <span class="subtree-item-name">Vue 与组件</span>
+                </span>
+              </a>
+              <a href="../index.html?tag=JavaScript" class="subtree-item category-filter-btn" data-tag="JavaScript" data-label="JS 与工具函数" title="JS 与工具函数">
+                <span class="subtree-item-left">
+                  <span class="subtree-item-dot"></span>
+                  <span class="subtree-item-name">JS 与工具函数</span>
+                </span>
+              </a>
+              <a href="../index.html?tag=%E5%BE%AE%E4%BF%A1%E5%B0%8F%E7%A8%8B%E5%BA%8F" class="subtree-item category-filter-btn" data-tag="微信小程序" data-label="微信小程序" title="微信小程序">
+                <span class="subtree-item-left">
+                  <span class="subtree-item-dot"></span>
+                  <span class="subtree-item-name">微信小程序</span>
+                </span>
+              </a>
+            </div>
+          </div>
+
+          <!-- 专栏：Linux 与服务端 -->
+          <div class="nav-item-tree">
+            <div class="tree-header-row">
+              <a href="../index.html?tag=Linux" class="sidebar-nav-item category-filter-btn" data-tag="Linux" data-label="Linux 与服务端" title="Linux 与服务端">
+                <span class="nav-item-left">
+                  <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="8" rx="2" ry="2"></rect><rect x="2" y="14" width="20" height="8" rx="2" ry="2"></rect><line x1="6" y1="6" x2="6.01" y2="6"></line><line x1="6" y1="18" x2="6.01" y2="18"></line></svg>
+                  <span class="nav-item-text">Linux 与服务端</span>
+                </span>
+              </a>
+              <button type="button" class="subtree-toggle-btn" aria-label="展开或折叠Linux 与服务端子菜单" title="展开或折叠Linux 与服务端">
+                <svg class="chevron-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+              </button>
+            </div>
+            <div class="nav-subtree">
+              <a href="../index.html?tag=Docker" class="subtree-item category-filter-btn" data-tag="Docker" data-label="Docker 与容器" title="Docker 与容器">
+                <span class="subtree-item-left">
+                  <span class="subtree-item-dot"></span>
+                  <span class="subtree-item-name">Docker 与容器</span>
+                </span>
+              </a>
+              <a href="../index.html?tag=Nginx" class="subtree-item category-filter-btn" data-tag="Nginx" data-label="网络与反代" title="网络与反代">
+                <span class="subtree-item-left">
+                  <span class="subtree-item-dot"></span>
+                  <span class="subtree-item-name">网络与反代</span>
+                </span>
+              </a>
+              <a href="../index.html?tag=%E5%8E%8B%E5%8A%9B%E6%B5%8B%E8%AF%95" class="subtree-item category-filter-btn" data-tag="压力测试" data-label="性能与压测" title="性能与压测">
+                <span class="subtree-item-left">
+                  <span class="subtree-item-dot"></span>
+                  <span class="subtree-item-name">性能与压测</span>
+                </span>
+              </a>
+            </div>
+          </div>
+
+          <!-- 专栏：效率工具与软件 -->
+          <div class="nav-item-tree">
+            <div class="tree-header-row">
+              <a href="../index.html?tag=%E6%95%88%E7%8E%87%E5%B7%A5%E5%85%B7" class="sidebar-nav-item category-filter-btn" data-tag="效率工具" data-label="效率工具与软件" title="效率工具与软件">
+                <span class="nav-item-left">
+                  <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"></path></svg>
+                  <span class="nav-item-text">效率工具与软件</span>
+                </span>
+              </a>
+              <button type="button" class="subtree-toggle-btn" aria-label="展开或折叠效率工具与软件子菜单" title="展开或折叠效率工具与软件">
+                <svg class="chevron-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+              </button>
+            </div>
+            <div class="nav-subtree">
+              <a href="../index.html?tag=Git" class="subtree-item category-filter-btn" data-tag="Git" data-label="Git 与 SVN" title="Git 与 SVN">
+                <span class="subtree-item-left">
+                  <span class="subtree-item-dot"></span>
+                  <span class="subtree-item-name">Git 与 SVN</span>
+                </span>
+              </a>
+              <a href="../index.html?tag=Claude" class="subtree-item category-filter-btn" data-tag="Claude" data-label="Claude 与 AI" title="Claude 与 AI">
+                <span class="subtree-item-left">
+                  <span class="subtree-item-dot"></span>
+                  <span class="subtree-item-name">Claude 与 AI</span>
+                </span>
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <div class="sidebar-nav-group">
+          <div class="nav-group-title">导航与资源</div>
+          <a href="../ai.html" class="sidebar-nav-item " title="AI 导航">
+            <span class="nav-item-left">
+              <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+              <span class="nav-item-text">AI 导航</span>
+            </span>
+          </a>
+          <a href="../tools.html" class="sidebar-nav-item " title="工具导航">
+            <span class="nav-item-left">
+              <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"></path></svg>
+              <span class="nav-item-text">工具导航</span>
+            </span>
+          </a>
+          <a href="../node-vle.html" class="sidebar-nav-item " title="节点生成器">
+            <span class="nav-item-left">
+              <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="2" y1="12" x2="22" y2="12"></line><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg>
+              <span class="nav-item-text">节点生成器</span>
+            </span>
+          </a>
+          <a href="../nav.html" class="sidebar-nav-item " title="GitHub 导航">
+            <span class="nav-item-left">
+              <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"></polygon></svg>
+              <span class="nav-item-text">GitHub 导航</span>
+            </span>
+          </a>
+          <a href="../files.html" class="sidebar-nav-item " title="资源文件库">
+            <span class="nav-item-left">
+              <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path><line x1="12" y1="11" x2="12" y2="17"></line><line x1="9" y1="14" x2="15" y2="14"></line></svg>
+              <span class="nav-item-text">资源文件库</span>
+            </span>
+          </a>
+          <a href="https://github.com/vmrey/vmrey.github.io" target="_blank" rel="noopener noreferrer" class="sidebar-nav-item" title="GitHub 源码">
+            <span class="nav-item-left">
+              <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0 9 18.13V22"></path></svg>
+              <span class="nav-item-text">GitHub 源码</span>
+            </span>
+          </a>
+          <a href="../about.html" class="sidebar-nav-item " title="关于本站">
+            <span class="nav-item-left">
+              <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+              <span class="nav-item-text">关于本站</span>
+            </span>
+          </a>
+        </div>
+      </div>
+
+      <!-- 底部区域：主题切换与版权声明 -->
+      <div class="sidebar-footer">
+        <div class="theme-toggle-row">
+          <span id="theme-mode-text">深色模式</span>
+          <button id="theme-toggle" class="theme-toggle-btn" type="button" title="切换主题外观"></button>
+        </div>
+        <div class="sidebar-copyright">
+          © 2018 vmrey.github.io<br>用代码与文字记录探索
+        </div>
+      </div>
+    </aside>
+
+    <!-- 主内容区 -->
+    <main class="app-main">
+      <div class="article-container">
+        <!-- 文章标题与元数据头部 -->
+        <header class="article-header">
+          <a href="../index.html" class="back-link">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
+            <span>返回文章列表</span>
+          </a>
+          <h1 class="article-title">WPS 国际版免登录离线使用：Office 配置工具离线特殊兼容设置指南</h1>
+          <div class="article-meta">
+            <span class="post-block-tag">效率工具与软件</span>
+            <span>·</span>
+            <time datetime="2026-12-17">2026-12-17</time>
+            <span>·</span>
+            <span>4 分钟阅读</span>
+          </div>
+        </header>
+
+        <!-- 正文内容区 -->
+        <div class="article-layout">
+          <article class="article-content" id="main-content">
+            <div class="prose">
+<p>WPS Office 国际版在部分版本中会弹出登录窗口，即使只是查看或编辑本地文档，也可能被登录提示打断。如果你只需要离线处理 <code>.docx</code>、<code>.xlsx</code>、<code>.pptx</code> 等本地文件，不希望频繁登录账号，可以通过 WPS 自带的 <strong>Office 配置工具</strong> 开启“离线特殊兼容”选项。</p>
+<blockquote><p><strong>提示</strong>：本文介绍的是 WPS 官方配置工具中的离线兼容开关，不是破解补丁，也不会解锁会员或云端付费功能。请在遵守软件许可协议和所在单位管理规定的前提下使用。</p></blockquote>
+<hr>
+<h2 id="一-适用场景">一、适用场景</h2>
+<p>以下情况可以考虑开启离线特殊兼容：</p>
+<ul>
+<li>主要在本地离线编辑文档，不需要云文档同步；
+</li>
+<li>每次打开 WPS 都会被登录提示或账号引导打断；
+</li>
+<li>使用的是 WPS Office 国际版桌面客户端；
+</li>
+<li>需要保留本地基础办公能力，但不希望绑定账号；
+</li>
+<li>希望临时关闭登录引导，后续仍可通过配置工具恢复默认设置。
+</li>
+</ul>
+<p>需要注意，免登录离线使用通常只影响本地基础办公流程。云文档、在线协作、云模板、AI 功能以及其他需要账号或订阅的服务，仍然需要登录或开通对应权益。</p>
+<hr>
+<h2 id="二-完整操作路径">二、完整操作路径</h2>
+<p>整体操作路径非常短，可以概括为：</p>
+<pre><code class="language-text">Windows 搜索：Office 配置工具
+└── 高级（A）
+    └── 其它选项
+        └── 离线特殊兼容
+            └── ☑ 兼容离线状态下的未登录使用方式
+                └── 保存 / 确定</code></pre>
+<h3 id="步骤-1-关闭正在运行的-wps">步骤 1：关闭正在运行的 WPS</h3>
+<p>在修改配置之前，先保存所有正在编辑的文档，然后完全退出 WPS Office。</p>
+<p>建议同时检查：</p>
+<ul>
+<li>主程序窗口是否已经关闭；
+</li>
+<li>右下角系统托盘是否仍有 WPS 图标；
+</li>
+<li>任务管理器中是否还有 <code>wps.exe</code>、<code>et.exe</code>、<code>wpp.exe</code> 等进程。
+</li>
+</ul>
+<p>如果 WPS 仍在后台运行，配置可能会被覆盖，或者需要重新启动后才能生效。</p>
+<h3 id="步骤-2-打开-office-配置工具">步骤 2：打开 Office 配置工具</h3>
+<p>按下 <code>Win</code> 键打开 Windows 搜索，输入：</p>
+<pre><code class="language-text">office 配置工具</code></pre>
+<p>在搜索结果中选择 <strong>WPS Office 配置工具</strong>。部分系统或版本可能直接显示为 <strong>Office 配置工具</strong>。</p>
+<p>如果搜索不到，可以尝试以下方式：</p>
+<ol>
+<li>在开始菜单中查找 WPS Office 文件夹；
+</li>
+<li>打开安装目录，寻找 <code>ksomisc.exe</code>；
+</li>
+<li>右键配置工具快捷方式，选择“以管理员身份运行”。
+</li>
+</ol>
+<p>例如，部分 WPS 版本的配置工具位于类似目录：</p>
+<pre><code class="language-text">C:\Users\&lt;用户名&gt;\AppData\Local\Kingsoft\WPS Office\&lt;版本号&gt;\office6\ksomisc.exe</code></pre>
+<p>不同安装方式与版本的实际路径可能不同，以本机安装目录为准。</p>
+<h3 id="步骤-3-进入-高级-a">步骤 3：进入“高级（A）”</h3>
+<p>配置工具打开后：</p>
+<ol>
+<li>点击顶部或左侧的 <strong>高级（A）</strong> 选项卡；
+</li>
+<li>在高级设置页面中找到 <strong>其它选项</strong> 区域；
+</li>
+<li>找到 <strong>离线特殊兼容</strong> 设置项；
+</li>
+<li>勾选 <strong>兼容离线状态下的未登录使用方式</strong>；
+</li>
+<li>点击 <strong>保存</strong> 或 <strong>确定</strong> 完成设置。
+</li>
+</ol>
+<p>如果窗口底部同时有“应用”和“确定”按钮，可以先点击“应用”，再点击“确定”。</p>
+<h3 id="步骤-4-重新启动-wps-并验证">步骤 4：重新启动 WPS 并验证</h3>
+<p>重新打开 WPS Office，尝试以下操作：</p>
+<ol>
+<li>新建一个本地空白文档；
+</li>
+<li>打开一个已有的 <code>.docx</code>、<code>.xlsx</code> 或 <code>.pptx</code> 文件；
+</li>
+<li>修改内容并保存到本地磁盘；
+</li>
+<li>关闭后重新打开，确认文档正常读写。
+</li>
+</ol>
+<p>在支持该选项的版本中，WPS 将允许未登录状态下进行本地基础编辑，登录窗口不再强制阻断操作，或者可以跳过登录继续使用。</p>
+<hr>
+<h2 id="三-关键设置对照表">三、关键设置对照表</h2>
+<div class="table-container">
+<table class="markdown-table">
+  <thead>
+    <tr>
+      <th style="text-align: left">界面位置</th>
+      <th style="text-align: left">需要执行的操作</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td style="text-align: left">Windows 搜索</td>
+      <td style="text-align: left">输入 <code>office 配置工具</code></td>
+    </tr>
+    <tr>
+      <td style="text-align: left">配置工具窗口</td>
+      <td style="text-align: left">打开 <strong>WPS Office 配置工具</strong></td>
+    </tr>
+    <tr>
+      <td style="text-align: left">高级设置</td>
+      <td style="text-align: left">点击 <strong>高级（A）</strong></td>
+    </tr>
+    <tr>
+      <td style="text-align: left">配置区域</td>
+      <td style="text-align: left">找到 <strong>其它选项</strong></td>
+    </tr>
+    <tr>
+      <td style="text-align: left">功能分组</td>
+      <td style="text-align: left">找到 <strong>离线特殊兼容</strong></td>
+    </tr>
+    <tr>
+      <td style="text-align: left">核心选项</td>
+      <td style="text-align: left">勾选 <strong>兼容离线状态下的未登录使用方式</strong></td>
+    </tr>
+    <tr>
+      <td style="text-align: left">保存设置</td>
+      <td style="text-align: left">点击 <strong>保存</strong> 或 <strong>确定</strong></td>
+    </tr>
+    <tr>
+      <td style="text-align: left">生效方式</td>
+      <td style="text-align: left">完全退出后重新启动 WPS Office</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+<hr>
+<h2 id="四-常见问题排查">四、常见问题排查</h2>
+<div class="table-container">
+<table class="markdown-table">
+  <thead>
+    <tr>
+      <th style="text-align: left">现象</th>
+      <th style="text-align: left">可能原因</th>
+      <th style="text-align: left">处理方式</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td style="text-align: left">搜索不到 Office 配置工具</td>
+      <td style="text-align: left">快捷方式名称不同，或安装不完整</td>
+      <td style="text-align: left">在安装目录中查找 <code>ksomisc.exe</code>，或重新启动 WPS 一次后再次搜索</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">找不到“离线特殊兼容”</td>
+      <td style="text-align: left">当前版本、发行渠道或界面语言不同</td>
+      <td style="text-align: left">确认使用的是 WPS Office 国际版，升级到较新的官方版本后查看</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">勾选后没有生效</td>
+      <td style="text-align: left">WPS 后台进程仍在运行</td>
+      <td style="text-align: left">保存文档后彻底退出 WPS 及托盘进程，再重新打开软件</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">点击保存无反应或设置被还原</td>
+      <td style="text-align: left">当前用户权限不足</td>
+      <td style="text-align: left">关闭配置工具，右键“以管理员身份运行”后重新设置</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">仍然偶尔出现登录提示</td>
+      <td style="text-align: left">部分版本仍保留登录引导或首页推荐</td>
+      <td style="text-align: left">选择跳过登录，通过“文件 → 打开”直接打开本地文档</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">云文档无法同步</td>
+      <td style="text-align: left">当前未登录 WPS 账号</td>
+      <td style="text-align: left">属于正常现象，离线模式不影响本地保存；需要云同步时再登录</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">想恢复默认行为</td>
+      <td style="text-align: left">需要撤销离线兼容设置</td>
+      <td style="text-align: left">重新打开配置工具，取消勾选该选项并保存</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+<hr>
+<h2 id="五-使用建议与安全提醒">五、使用建议与安全提醒</h2>
+<ol>
+<li><strong>从官方渠道下载 WPS</strong>：优先使用 WPS 官方网站提供的安装包，避免下载来源不明的“绿色版”“破解版”或修改过的主程序。
+</li>
+<li><strong>不要关闭安全软件</strong>：为了绕过登录而关闭杀毒软件或使用来源不明的二进制文件，可能带来木马、后门或数据泄露风险。
+</li>
+<li><strong>重要文档提前备份</strong>：离线未登录状态下通常无法使用云备份功能，建议将重要文件保存到本地目录，并定期备份到其他可靠存储介质。
+</li>
+<li><strong>区分本地功能与云服务</strong>：该选项解决的是本地启动和未登录使用问题，不代表会员功能、云文档、多人协作或 AI 功能可以离线使用。
+</li>
+<li><strong>版本差异以实际界面为准</strong>：WPS 国际版不同版本可能调整配置工具的名称、翻译和布局，如果界面略有不同，可以按照“高级 → 其它选项 → 离线特殊兼容”的层级寻找对应开关。
+</li>
+</ol>
+<hr>
+<h2 id="六-总结">六、总结</h2>
+<p>WPS 国际版出现登录引导时，如果只是进行本地办公，可以通过内置的 Office 配置工具快速处理：</p>
+<ol>
+<li>按 <code>Win</code> 搜索 <code>office 配置工具</code>；
+</li>
+<li>进入 <strong>高级（A）</strong>；
+</li>
+<li>找到 <strong>其它选项 → 离线特殊兼容</strong>；
+</li>
+<li>勾选 <strong>兼容离线状态下的未登录使用方式</strong>；
+</li>
+<li>点击 <strong>保存</strong> 或 <strong>确定</strong>，重启 WPS。
+</li>
+</ol>
+<p>这套设置不需要修改系统文件，也不需要安装第三方补丁，后续还可以在同一个配置工具中取消勾选恢复默认。对于只需要离线阅读、编辑和保存本地文档的场景，是一种简洁且便于回退的配置方式。</p>
+            </div>
+
+            <div class="post-block-footer" style="margin-top: 3.5rem; padding-top: 1.5rem; border-top: 1px dashed var(--border);">
+              <a href="../index.html" class="back-link">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
+                <span>返回文章列表</span>
+              </a>
+            </div>
+          </article>
+        </div>
+      </div>
+
+        <!-- 右侧文章大纲 TOC -->
+        <aside class="article-toc-panel" aria-label="文章目录大纲">
+          <div class="toc-box">
+            <div class="toc-box-title">本页导读 · 快速直达</div>
+            <ul class="toc-list">
+            <li>
+              <a href="#一-适用场景" class="toc-link" title="一、适用场景">一、适用场景</a>
+            </li>
+            <li>
+              <a href="#二-完整操作路径" class="toc-link" title="二、完整操作路径">二、完整操作路径</a>
+            </li>
+            <li>
+              <a href="#步骤-1-关闭正在运行的-wps" class="toc-link" title="步骤 1：关闭正在运行的 WPS">步骤 1：关闭正在运行的 WPS</a>
+            </li>
+            <li>
+              <a href="#步骤-2-打开-office-配置工具" class="toc-link" title="步骤 2：打开 Office 配置工具">步骤 2：打开 Office 配置工具</a>
+            </li>
+            <li>
+              <a href="#步骤-3-进入-高级-a" class="toc-link" title="步骤 3：进入“高级（A）”">步骤 3：进入“高级（A）”</a>
+            </li>
+            <li>
+              <a href="#步骤-4-重新启动-wps-并验证" class="toc-link" title="步骤 4：重新启动 WPS 并验证">步骤 4：重新启动 WPS 并验证</a>
+            </li>
+            <li>
+              <a href="#三-关键设置对照表" class="toc-link" title="三、关键设置对照表">三、关键设置对照表</a>
+            </li>
+            <li>
+              <a href="#四-常见问题排查" class="toc-link" title="四、常见问题排查">四、常见问题排查</a>
+            </li>
+            <li>
+              <a href="#五-使用建议与安全提醒" class="toc-link" title="五、使用建议与安全提醒">五、使用建议与安全提醒</a>
+            </li>
+            <li>
+              <a href="#六-总结" class="toc-link" title="六、总结">六、总结</a>
+            </li>
+            </ul>
+          </div>
+        </aside>
+    </main>
+
+  </div>
+
+  <!-- 全局回到顶部按钮 (右下角固定) -->
+  <button id="back-to-top-btn" class="back-to-top-btn" type="button" title="回到顶部" aria-label="回到顶部">
+    <svg class="back-to-top-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+      <polyline points="18 15 12 9 6 15"></polyline>
+    </svg>
+  </button>
+
+  <script defer src="../js/config.js?v=20261124a"></script>
+  <script defer src="../data/search-index.js?v=20261124a"></script>
+  <script defer src="../js/main.js?v=20261124a"></script>
+  <script defer src="../js/prism.js?v=20261124a"></script>
+  <script defer src="../js/search.js?v=20261124a"></script>
+  <script defer src="../js/file-preview.js?v=20261124a"></script>
+
+</body>
+</html>

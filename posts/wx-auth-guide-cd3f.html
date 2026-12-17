@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>微信订阅消息授权引导提示动画：纯 CSS 实现方案 - vmrey.github.io</title>
+  <meta name="description" content="使用原生 HTML、SVG 与纯 CSS 关键帧动画实现微信订阅消息授权引导提示动画，支持文案集中配置、开关与按钮节拍同步，无任何外部依赖。">
+  <meta name="keywords" content="微信小程序, 订阅消息, CSS动画, 授权引导, HTML">
+  <meta name="author" content="vmrey">
+  <meta name="robots" content="index, follow">
+  <meta name="google-site-verification" content="Vi8ircfK8SuZNzZBrtU7av_aXeiUKrLDKgef-84unTM">
+  <link rel="canonical" href="https://vmrey.github.io/posts/wx-auth-guide-cd3f.html">
+  <link rel="alternate" type="application/rss+xml" title="vmrey.github.io RSS 订阅源" href="https://vmrey.github.io/feed.xml">
+  <link rel="alternate" type="text/plain" title="LLMs.txt AI 知识索引" href="https://vmrey.github.io/llms.txt">
+  <link rel="icon" type="image/svg+xml" href="../favicon.svg">
+
+  <!-- Open Graph 社交卡片 (微信/QQ/Telegram/GitHub) -->
+  <meta property="og:site_name" content="vmrey's Blog">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="微信订阅消息授权引导提示动画：纯 CSS 实现方案 - vmrey.github.io">
+  <meta property="og:description" content="使用原生 HTML、SVG 与纯 CSS 关键帧动画实现微信订阅消息授权引导提示动画，支持文案集中配置、开关与按钮节拍同步，无任何外部依赖。">
+  <meta property="og:url" content="https://vmrey.github.io/posts/wx-auth-guide-cd3f.html">
+  <meta property="og:image" content="https://vmrey.github.io/favicon.svg">
+
+  <!-- Twitter / X 社交卡片 -->
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="微信订阅消息授权引导提示动画：纯 CSS 实现方案 - vmrey.github.io">
+  <meta name="twitter:description" content="使用原生 HTML、SVG 与纯 CSS 关键帧动画实现微信订阅消息授权引导提示动画，支持文案集中配置、开关与按钮节拍同步，无任何外部依赖。">
+  <meta name="twitter:image" content="https://vmrey.github.io/favicon.svg">
+
+  <!-- 页面绘制前同步初始化深浅色主题，彻底杜绝首屏白屏闪烁 (Anti-FOUC) -->
+  <script>
+    (function() {
+      try {
+        var t = localStorage.getItem('theme');
+        if (!t) {
+          var isDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+          t = isDark ? 'dark' : 'light';
+        }
+        document.documentElement.setAttribute('data-theme', t);
+      } catch(e) {}
+    })();
+  </script>
+  
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    "headline": "微信订阅消息授权引导提示动画：纯 CSS 实现方案",
+    "description": "使用原生 HTML、SVG 与纯 CSS 关键帧动画实现微信订阅消息授权引导提示动画，支持文案集中配置、开关与按钮节拍同步，无任何外部依赖。",
+    "datePublished": "2026-12-17",
+    "dateModified": "2026-12-17",
+    "author": {
+      "@type": "Person",
+      "name": "vmrey",
+      "url": "https://vmrey.github.io/about.html"
+    },
+    "publisher": {
+      "@type": "Organization",
+      "name": "vmrey.github.io",
+      "logo": {
+        "@type": "ImageObject",
+        "url": "https://vmrey.github.io/favicon.svg"
+      }
+    },
+    "mainEntityOfPage": {
+      "@type": "WebPage",
+      "@id": "https://vmrey.github.io/posts/wx-auth-guide-cd3f.html"
+    },
+    "keywords": "微信小程序, 订阅消息, CSS动画, 授权引导, HTML",
+    "articleSection": "前端开发"
+  }
+  </script>
+  <link rel="stylesheet" href="../css/style.css?v=20261124a">
+  <link rel="stylesheet" href="../css/prism.css?v=20261124a">
+</head>
+<body>
+
+  <!-- 移动端顶部标题导航条 -->
+  <div class="mobile-header">
+    <div class="mobile-title-wrap">
+      <svg class="mobile-book-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+        <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+        <line x1="9" y1="7" x2="15" y2="7"></line>
+        <line x1="9" y1="11" x2="13" y2="11"></line>
+      </svg>
+      <div class="mobile-title">vmrey.github.io</div>
+    </div>
+    <button id="menu-toggle-btn" class="menu-toggle-btn" aria-label="切换侧边栏菜单">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="3" y1="12" x2="21" y2="12"></line>
+        <line x1="3" y1="6" x2="21" y2="6"></line>
+        <line x1="3" y1="18" x2="21" y2="18"></line>
+      </svg>
+    </button>
+  </div>
+
+  <div id="sidebar-overlay" class="sidebar-overlay"></div>
+
+  <div class="app-layout">
+    
+    <!-- 左侧常驻导航 -->
+    <aside class="app-sidebar" id="app-sidebar">
+      <!-- 顶部固定区域：Logo、标题与全局搜索 -->
+      <div class="sidebar-header-section">
+        <div class="sidebar-header-row">
+          <a href="../index.html" class="sidebar-brand">
+            <div class="sidebar-avatar" title="vmrey.github.io 博客">
+              <svg class="sidebar-avatar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+                <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+                <line x1="9" y1="7" x2="15" y2="7"></line>
+                <line x1="9" y1="11" x2="13" y2="11"></line>
+              </svg>
+            </div>
+            <div class="sidebar-info">
+              <div class="sidebar-name">vmrey.github.io</div>
+              <div class="sidebar-tagline">构建工具，写干净的代码</div>
+            </div>
+          </a>
+          <button type="button" id="sidebar-collapse-btn" class="sidebar-collapse-btn" title="折叠/展开侧边栏 (PC)" aria-label="折叠侧边栏">
+            <svg class="collapse-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="15 18 9 12 15 6"></polyline>
+            </svg>
+          </button>
+        </div>
+
+        <!-- 左侧全局搜索快捷入口 (支持 ⌘K) -->
+        <button class="sidebar-search-btn open-search-modal" type="button" title="全站深度全文搜索 (Cmd+K)">
+          <span class="search-btn-left">
+            <svg class="search-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <span class="search-btn-text">全文搜索...</span>
+          </span>
+          <kbd class="kbd-badge">⌘K</kbd>
+        </button>
+      </div>
+
+      <!-- 侧边栏菜单列表 -->
+      <div class="sidebar-nav-body">
+        <!-- 导航分组 1：分类专栏 (支持多层级子专栏) -->
+        <div class="sidebar-nav-group">
+          <div class="nav-group-title">文章专栏</div>
+          
+          <!-- 全部文章 -->
+          <a href="../index.html" class="sidebar-nav-item  category-filter-btn" data-tag="all" data-label="全部文章" title="全部文章">
+            <span class="nav-item-left">
+              <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
+              <span class="nav-item-text">全部文章</span>
+            </span>
+          </a>
+
+          <!-- 专栏：前端开发 -->
+          <div class="nav-item-tree">
+            <div class="tree-header-row">
+              <a href="../index.html?tag=%E5%89%8D%E7%AB%AF%E5%BC%80%E5%8F%91" class="sidebar-nav-item category-filter-btn" data-tag="前端开发" data-label="前端开发" title="前端开发">
+                <span class="nav-item-left">
+                  <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg>
+                  <span class="nav-item-text">前端开发</span>
+                </span>
+              </a>
+              <button type="button" class="subtree-toggle-btn" aria-label="展开或折叠前端开发子菜单" title="展开或折叠前端开发">
+                <svg class="chevron-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+              </button>
+            </div>
+            <div class="nav-subtree">
+              <a href="../index.html?tag=Vue" class="subtree-item category-filter-btn" data-tag="Vue" data-label="Vue 与组件" title="Vue 与组件">
+                <span class="subtree-item-left">
+                  <span class="subtree-item-dot"></span>
+                  <span class="subtree-item-name">Vue 与组件</span>
+                </span>
+              </a>
+              <a href="../index.html?tag=JavaScript" class="subtree-item category-filter-btn" data-tag="JavaScript" data-label="JS 与工具函数" title="JS 与工具函数">
+                <span class="subtree-item-left">
+                  <span class="subtree-item-dot"></span>
+                  <span class="subtree-item-name">JS 与工具函数</span>
+                </span>
+              </a>
+              <a href="../index.html?tag=%E5%BE%AE%E4%BF%A1%E5%B0%8F%E7%A8%8B%E5%BA%8F" class="subtree-item category-filter-btn" data-tag="微信小程序" data-label="微信小程序" title="微信小程序">
+                <span class="subtree-item-left">
+                  <span class="subtree-item-dot"></span>
+                  <span class="subtree-item-name">微信小程序</span>
+                </span>
+              </a>
+            </div>
+          </div>
+
+          <!-- 专栏：Linux 与服务端 -->
+          <div class="nav-item-tree">
+            <div class="tree-header-row">
+              <a href="../index.html?tag=Linux" class="sidebar-nav-item category-filter-btn" data-tag="Linux" data-label="Linux 与服务端" title="Linux 与服务端">
+                <span class="nav-item-left">
+                  <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="8" rx="2" ry="2"></rect><rect x="2" y="14" width="20" height="8" rx="2" ry="2"></rect><line x1="6" y1="6" x2="6.01" y2="6"></line><line x1="6" y1="18" x2="6.01" y2="18"></line></svg>
+                  <span class="nav-item-text">Linux 与服务端</span>
+                </span>
+              </a>
+              <button type="button" class="subtree-toggle-btn" aria-label="展开或折叠Linux 与服务端子菜单" title="展开或折叠Linux 与服务端">
+                <svg class="chevron-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+              </button>
+            </div>
+            <div class="nav-subtree">
+              <a href="../index.html?tag=Docker" class="subtree-item category-filter-btn" data-tag="Docker" data-label="Docker 与容器" title="Docker 与容器">
+                <span class="subtree-item-left">
+                  <span class="subtree-item-dot"></span>
+                  <span class="subtree-item-name">Docker 与容器</span>
+                </span>
+              </a>
+              <a href="../index.html?tag=Nginx" class="subtree-item category-filter-btn" data-tag="Nginx" data-label="网络与反代" title="网络与反代">
+                <span class="subtree-item-left">
+                  <span class="subtree-item-dot"></span>
+                  <span class="subtree-item-name">网络与反代</span>
+                </span>
+              </a>
+              <a href="../index.html?tag=%E5%8E%8B%E5%8A%9B%E6%B5%8B%E8%AF%95" class="subtree-item category-filter-btn" data-tag="压力测试" data-label="性能与压测" title="性能与压测">
+                <span class="subtree-item-left">
+                  <span class="subtree-item-dot"></span>
+                  <span class="subtree-item-name">性能与压测</span>
+                </span>
+              </a>
+            </div>
+          </div>
+
+          <!-- 专栏：效率工具与软件 -->
+          <div class="nav-item-tree">
+            <div class="tree-header-row">
+              <a href="../index.html?tag=%E6%95%88%E7%8E%87%E5%B7%A5%E5%85%B7" class="sidebar-nav-item category-filter-btn" data-tag="效率工具" data-label="效率工具与软件" title="效率工具与软件">
+                <span class="nav-item-left">
+                  <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"></path></svg>
+                  <span class="nav-item-text">效率工具与软件</span>
+                </span>
+              </a>
+              <button type="button" class="subtree-toggle-btn" aria-label="展开或折叠效率工具与软件子菜单" title="展开或折叠效率工具与软件">
+                <svg class="chevron-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+              </button>
+            </div>
+            <div class="nav-subtree">
+              <a href="../index.html?tag=Git" class="subtree-item category-filter-btn" data-tag="Git" data-label="Git 与 SVN" title="Git 与 SVN">
+                <span class="subtree-item-left">
+                  <span class="subtree-item-dot"></span>
+                  <span class="subtree-item-name">Git 与 SVN</span>
+                </span>
+              </a>
+              <a href="../index.html?tag=Claude" class="subtree-item category-filter-btn" data-tag="Claude" data-label="Claude 与 AI" title="Claude 与 AI">
+                <span class="subtree-item-left">
+                  <span class="subtree-item-dot"></span>
+                  <span class="subtree-item-name">Claude 与 AI</span>
+                </span>
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <div class="sidebar-nav-group">
+          <div class="nav-group-title">导航与资源</div>
+          <a href="../ai.html" class="sidebar-nav-item " title="AI 导航">
+            <span class="nav-item-left">
+              <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+              <span class="nav-item-text">AI 导航</span>
+            </span>
+          </a>
+          <a href="../tools.html" class="sidebar-nav-item " title="工具导航">
+            <span class="nav-item-left">
+              <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"></path></svg>
+              <span class="nav-item-text">工具导航</span>
+            </span>
+          </a>
+          <a href="../node-vle.html" class="sidebar-nav-item " title="节点生成器">
+            <span class="nav-item-left">
+              <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="2" y1="12" x2="22" y2="12"></line><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg>
+              <span class="nav-item-text">节点生成器</span>
+            </span>
+          </a>
+          <a href="../nav.html" class="sidebar-nav-item " title="GitHub 导航">
+            <span class="nav-item-left">
+              <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"></polygon></svg>
+              <span class="nav-item-text">GitHub 导航</span>
+            </span>
+          </a>
+          <a href="../files.html" class="sidebar-nav-item " title="资源文件库">
+            <span class="nav-item-left">
+              <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path><line x1="12" y1="11" x2="12" y2="17"></line><line x1="9" y1="14" x2="15" y2="14"></line></svg>
+              <span class="nav-item-text">资源文件库</span>
+            </span>
+          </a>
+          <a href="https://github.com/vmrey/vmrey.github.io" target="_blank" rel="noopener noreferrer" class="sidebar-nav-item" title="GitHub 源码">
+            <span class="nav-item-left">
+              <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0 9 18.13V22"></path></svg>
+              <span class="nav-item-text">GitHub 源码</span>
+            </span>
+          </a>
+          <a href="../about.html" class="sidebar-nav-item " title="关于本站">
+            <span class="nav-item-left">
+              <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+              <span class="nav-item-text">关于本站</span>
+            </span>
+          </a>
+        </div>
+      </div>
+
+      <!-- 底部区域：主题切换与版权声明 -->
+      <div class="sidebar-footer">
+        <div class="theme-toggle-row">
+          <span id="theme-mode-text">深色模式</span>
+          <button id="theme-toggle" class="theme-toggle-btn" type="button" title="切换主题外观"></button>
+        </div>
+        <div class="sidebar-copyright">
+          © 2018 vmrey.github.io<br>用代码与文字记录探索
+        </div>
+      </div>
+    </aside>
+
+    <!-- 主内容区 -->
+    <main class="app-main">
+      <div class="article-container">
+        <!-- 文章标题与元数据头部 -->
+        <header class="article-header">
+          <a href="../index.html" class="back-link">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
+            <span>返回文章列表</span>
+          </a>
+          <h1 class="article-title">微信订阅消息授权引导提示动画：纯 CSS 实现方案</h1>
+          <div class="article-meta">
+            <span class="post-block-tag">前端开发</span>
+            <span>·</span>
+            <time datetime="2026-12-17">2026-12-17</time>
+            <span>·</span>
+            <span>6 分钟阅读</span>
+          </div>
+        </header>
+
+        <!-- 正文内容区 -->
+        <div class="article-layout">
+          <article class="article-content" id="main-content">
+            <div class="prose">
+<p>在微信小程序或 H5 业务的订阅消息场景中，用户经常会看到系统弹出的授权窗口，但未必理解“打开通知开关”和“点击允许”之间的关系。通过一张简洁的引导卡片提前演示操作步骤，可以有效降低误操作率，提高订阅消息授权成功率。</p>
+<p>本文分享一套使用原生 HTML、SVG 与纯 CSS 关键帧动画实现的授权引导提示效果。整个功能只有一个 HTML 文件，零外部依赖，支持集中修改文案，并让开关、按钮和箭头按照统一节拍循环联动。</p>
+<blockquote><p><strong>说明</strong>：本文示例是一套“授权动作示意动画”，用于引导用户理解操作顺序，不会直接调用微信授权接口。真实业务中仍需在用户点击后调用 <code>wx.requestSubscribeMessage</code>。</p></blockquote>
+<hr>
+<h2 id="一-效果设计">一、效果设计</h2>
+<p>整个引导卡片由以下几个部分组成：</p>
+<ul>
+<li><strong>顶部铃铛图标</strong>：使用内联 SVG 绘制，包含渐变、高光、环形光轨与投影效果，无需加载外部图片；
+</li>
+<li><strong>标题与副标题</strong>：说明当前需要用户完成的操作；
+</li>
+<li><strong>两步操作提示</strong>：<code>01</code> 展示通知开关，<code>02</code> 展示“允许”按钮；
+</li>
+<li><strong>模拟系统弹窗</strong>：展示消息名称、通知开关、“总是保持以上选择”以及拒绝/允许按钮；
+</li>
+<li><strong>底部引导箭头</strong>：持续上下浮动，强调当前操作区域；
+</li>
+<li><strong>循环节拍动画</strong>：开关、按钮和弹窗按钮采用统一的 <code>3.2s</code> 动画周期，在时间轴上形成“打开 → 变绿 → 点击 → 稳定 → 复位”的连续演示。
+</li>
+</ul>
+<hr>
+<h2 id="二-集中管理页面文案">二、集中管理页面文案</h2>
+<p>为了让后续修改更加方便，页面顶部使用一个配置对象集中管理全部文案。只需要修改 <code>AUTH_GUIDE_CONFIG</code>，步骤提示和模拟弹窗中的文字就会同步更新：</p>
+<pre><code class="language-javascript">const AUTH_GUIDE_CONFIG = {
+  title: &quot;需要您的授权&quot;,
+  subtitle: &quot;为了提供更好的服务，请在下面的提示框内操作：&quot;,
+  noticeName: &quot;退款成功通知&quot;,
+  step1Prefix: &quot;先“打开”&quot;,
+  step2Text: &quot;然后点击“允许”&quot;,
+  dialogHeader: &quot;发送一次以下消息&quot;,
+  keepChoiceText: &quot;总是保持以上选择&quot;,
+  rejectBtnText: &quot;拒绝&quot;,
+  allowBtnText: &quot;允许&quot;,
+};</code></pre>
+<p>页面加载完成后，通过一个立即执行函数将配置渲染到对应节点：</p>
+<pre><code class="language-javascript">(function applyAuthGuideConfig(cfg) {
+  document.getElementById(&quot;cfg-title&quot;).textContent = cfg.title;
+  document.getElementById(&quot;cfg-subtitle&quot;).textContent = cfg.subtitle;
+  document.getElementById(&quot;cfg-step1&quot;).textContent = cfg.step1Prefix + cfg.noticeName;
+  document.getElementById(&quot;cfg-step2&quot;).textContent = cfg.step2Text;
+  document.getElementById(&quot;cfg-mini-allow&quot;).textContent = cfg.allowBtnText;
+  document.getElementById(&quot;cfg-dialog-header&quot;).textContent = cfg.dialogHeader;
+  document.getElementById(&quot;cfg-notice-name&quot;).textContent = cfg.noticeName;
+  document.getElementById(&quot;cfg-keep-choice&quot;).textContent = cfg.keepChoiceText;
+  document.getElementById(&quot;cfg-btn-reject&quot;).textContent = cfg.rejectBtnText;
+  document.getElementById(&quot;cfg-btn-allow&quot;).textContent = cfg.allowBtnText;
+})(AUTH_GUIDE_CONFIG);</code></pre>
+<p>其中 <code>noticeName</code> 会同时影响步骤 <code>01</code> 和模拟弹窗中的消息名称，避免多处修改造成文案不一致。</p>
+<hr>
+<h2 id="三-核心-html-结构">三、核心 HTML 结构</h2>
+<p>引导卡片采用语义清晰的嵌套结构，外层容器负责整体卡片外观，内部依次排列图标、文案、步骤、模拟弹窗和底部箭头。核心骨架如下：</p>
+<pre><code class="language-html">&lt;div class=&quot;auth-guide-container&quot;&gt;
+  &lt;div class=&quot;top-icon&quot;&gt;
+    &lt;!-- 内联 SVG 铃铛图标 --&gt;
+  &lt;/div&gt;
+
+  &lt;div class=&quot;title&quot; id=&quot;cfg-title&quot;&gt;需要您的授权&lt;/div&gt;
+  &lt;div class=&quot;subtitle&quot; id=&quot;cfg-subtitle&quot;&gt;请在下面的提示框内操作：&lt;/div&gt;
+
+  &lt;div class=&quot;step-list&quot;&gt;
+    &lt;div class=&quot;step-item&quot;&gt;
+      &lt;div class=&quot;step-left&quot;&gt;
+        &lt;span class=&quot;step-num&quot;&gt;01&lt;/span&gt;
+        &lt;span id=&quot;cfg-step1&quot;&gt;先“打开”退款成功通知&lt;/span&gt;
+      &lt;/div&gt;
+      &lt;div class=&quot;switch&quot;&gt;
+        &lt;div class=&quot;switch-dot&quot;&gt;&lt;/div&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+
+    &lt;div class=&quot;step-item&quot;&gt;
+      &lt;div class=&quot;step-left&quot;&gt;
+        &lt;span class=&quot;step-num&quot;&gt;02&lt;/span&gt;
+        &lt;span id=&quot;cfg-step2&quot;&gt;然后点击“允许”&lt;/span&gt;
+      &lt;/div&gt;
+      &lt;div class=&quot;mini-allow-btn&quot; id=&quot;cfg-mini-allow&quot;&gt;允许&lt;/div&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+
+  &lt;div class=&quot;mock-dialog&quot;&gt;
+    &lt;div class=&quot;dialog-header&quot; id=&quot;cfg-dialog-header&quot;&gt;发送一次以下消息&lt;/div&gt;
+    &lt;div class=&quot;dialog-row&quot;&gt;
+      &lt;span class=&quot;dialog-row-text&quot; id=&quot;cfg-notice-name&quot;&gt;退款成功通知&lt;/span&gt;
+      &lt;div class=&quot;switch&quot;&gt;
+        &lt;div class=&quot;switch-dot&quot;&gt;&lt;/div&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+    &lt;div class=&quot;keep-choice&quot;&gt;
+      &lt;span class=&quot;check-icon&quot;&gt;✓&lt;/span&gt;
+      &lt;span id=&quot;cfg-keep-choice&quot;&gt;总是保持以上选择&lt;/span&gt;
+    &lt;/div&gt;
+    &lt;div class=&quot;dialog-actions&quot;&gt;
+      &lt;div class=&quot;btn btn-reject&quot; id=&quot;cfg-btn-reject&quot;&gt;拒绝&lt;/div&gt;
+      &lt;div class=&quot;btn btn-allow&quot; id=&quot;cfg-btn-allow&quot;&gt;允许&lt;/div&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+
+  &lt;div class=&quot;bottom-arrow&quot;&gt;
+    &lt;!-- 内联 SVG 渐变箭头 --&gt;
+  &lt;/div&gt;
+&lt;/div&gt;</code></pre>
+<p>模拟弹窗部分并不依赖图片或第三方 UI 库，所有边框、圆角、阴影和按钮状态都由 CSS 完成。</p>
+<hr>
+<h2 id="四-纯-css-节拍动画">四、纯 CSS 节拍动画</h2>
+<p>这套效果最核心的思路，是让多个元素的动画使用相同的持续时间和缓动函数，再通过关键帧百分比控制各自的起止时间。</p>
+<h3 id="1-统一动画周期">1. 统一动画周期</h3>
+<p>开关背景、开关圆点、步骤二的小按钮以及弹窗内的“允许”按钮，都绑定到 <code>3.2s</code> 无限循环动画：</p>
+<pre><code class="language-css">.switch {
+  animation: switchBgAnim 3.2s infinite ease-in-out;
+}
+
+.switch-dot {
+  animation: switchDotAnim 3.2s infinite ease-in-out;
+}
+
+.mini-allow-btn {
+  animation: miniBtnAnim 3.2s infinite ease-in-out;
+}
+
+.btn-allow {
+  animation: dialogAllowAnim 3.2s infinite ease-in-out;
+}
+
+.bottom-arrow {
+  animation: arrowBounce 1.2s infinite ease-in-out;
+}</code></pre>
+<h3 id="2-开关滑动">2. 开关滑动</h3>
+<p>开关背景在 <code>25% ~ 85%</code> 区间变为微信绿 <code>#07c160</code>，圆点则从 <code>translateX(0)</code> 滑动到 <code>translateX(18px)</code>；在 <code>95% ~ 100%</code> 时两者回到初始状态：</p>
+<pre><code class="language-css">@keyframes switchBgAnim {
+  0%, 15% {
+    background: #e5e5e5;
+  }
+  25%, 85% {
+    background: #07c160;
+  }
+  95%, 100% {
+    background: #e5e5e5;
+  }
+}
+
+@keyframes switchDotAnim {
+  0%, 15% {
+    transform: translateX(0);
+  }
+  25%, 85% {
+    transform: translateX(18px);
+  }
+  95%, 100% {
+    transform: translateX(0);
+  }
+}</code></pre>
+<p>这里使用 <code>transform: translateX()</code> 而不是直接修改 <code>left</code>，可以避免触发布局计算，动画过程更平滑。</p>
+<h3 id="3-按钮高亮与点击反馈">3. 按钮高亮与点击反馈</h3>
+<p><code>miniBtnAnim</code> 和 <code>dialogAllowAnim</code> 使用相近的时间轴：先由灰色变为浅绿色，在 <code>52%</code> 位置通过 <code>scale(0.92)</code> 或 <code>scale(0.93)</code> 模拟按下效果，随后恢复正常尺寸并在 <code>58% ~ 85%</code> 保持绿色，最后复位。</p>
+<pre><code class="language-css">@keyframes dialogAllowAnim {
+  0%, 22% {
+    background: #e6e6e6;
+    color: #999;
+    transform: scale(1);
+  }
+  28%, 45% {
+    background: #07c160;
+    color: #ffffff;
+    transform: scale(1);
+  }
+  52% {
+    background: #06ad56;
+    color: #ffffff;
+    transform: scale(0.93);
+    box-shadow: 0 0 0 4px rgba(7, 193, 96, 0.25);
+  }
+  58%, 85% {
+    background: #07c160;
+    color: #ffffff;
+    transform: scale(1);
+    box-shadow: none;
+  }
+  95%, 100% {
+    background: #e6e6e6;
+    color: #999;
+    transform: scale(1);
+  }
+}</code></pre>
+<p>通过百分比控制多个属性在同一动画中的变化，不需要 JavaScript 定时器，也不需要切换类名，就能形成完整的循环演示。</p>
+<h3 id="4-底部箭头浮动">4. 底部箭头浮动</h3>
+<p>底部绿色渐变箭头使用独立的 <code>1.2s</code> 动画，只负责轻微上下位移与透明度变化，用来持续吸引用户注意：</p>
+<pre><code class="language-css">@keyframes arrowBounce {
+  0%, 100% {
+    transform: translateY(0);
+    opacity: 0.85;
+  }
+  50% {
+    transform: translateY(5px);
+    opacity: 1;
+  }
+}</code></pre>
+<hr>
+<h2 id="五-svg-图标与视觉细节">五、SVG 图标与视觉细节</h2>
+<p>顶部铃铛图标使用内联 SVG 实现，内部定义了多组线性渐变和 <code>feDropShadow</code> 投影：</p>
+<ul>
+<li><code>bellBodyGrad</code>：铃铛主体的黄绿色渐变；
+</li>
+<li><code>bellTopGrad</code>：顶部圆点的浅绿色渐变；
+</li>
+<li><code>bellRimGrad</code>：底部横条的暖金色渐变；
+</li>
+<li><code>bellShadow</code>：柔和的绿色投影；
+</li>
+<li>外围椭圆：使用虚线描边和透明度模拟环绕光轨。
+</li>
+</ul>
+<p>底部箭头同样使用 SVG 渐变填充，实现从上到下逐渐加深的绿色过渡。由于全部图形都在 HTML 内部，页面可以离线打开，不依赖任何图片资源或外部字体文件。</p>
+<hr>
+<h2 id="六-如何接入真实微信订阅消息">六、如何接入真实微信订阅消息</h2>
+<p>本文提供的 HTML 文件适合作为授权前的视觉引导或说明示例，不会直接触发微信授权。如果要在微信小程序中真正发起订阅消息授权，需要在用户点击真实按钮后调用 <code>wx.requestSubscribeMessage</code>：</p>
+<pre><code class="language-javascript">wx.requestSubscribeMessage({
+  tmplIds: ['请替换为你的模板 ID'],
+  success(res) {
+    console.log('订阅结果', res);
+    // 例如：res['请替换为你的模板 ID'] === 'accept'
+  },
+  fail(err) {
+    console.error('订阅消息授权失败', err);
+  }
+});</code></pre>
+<p>实际接入时建议注意：</p>
+<ol>
+<li><strong>必须由用户主动点击触发</strong>，不要尝试在页面加载时自动弹出；
+</li>
+<li>引导动画只负责说明操作步骤，真实授权按钮应以微信官方 API 返回结果为准；
+</li>
+<li>如果希望在系统开启“减少动态效果”时关闭动画，可以追加以下样式：
+</li>
+</ol>
+<pre><code class="language-css">@media (prefers-reduced-motion: reduce) {
+  .switch,
+  .switch-dot,
+  .mini-allow-btn,
+  .btn-allow,
+  .bottom-arrow {
+    animation: none;
+  }
+}</code></pre>
+<hr>
+<h2 id="七-完整源码下载与在线预览">七、完整源码下载与在线预览</h2>
+<p>完整可运行的单文件源码已收录至本站文件管理中心，部署后可直接访问 <a href="https://vmrey.github.io/assets/files/wx-auth-guide-animation.html" target="_blank" rel="noopener noreferrer">在线运行预览</a> 查看实时动画，也可以点击下方按钮直接下载：</p>
+<div class="nested-file-row standalone-file-card">
+  <div class="file-row-left">
+    <div class="file-type-pill" style="color: #10b981; border-color: #10b98140; background: rgba(16, 185, 129, 0.1);">
+      .HTML
+    </div>
+    <div class="file-name-meta">
+      <div class="file-name-line">
+        <span class="file-main-name">wx-auth-guide-animation.html</span>
+        <span class="file-size-tag">HTML 单文件</span>
+      </div>
+      <div class="file-desc-line" title="微信订阅消息授权引导提示动画源码">微信订阅消息授权引导提示动画源码（集中文案配置 · 纯 CSS 节拍联动）</div>
+    </div>
+  </div>
+  <div class="file-row-actions">
+    <a href="../assets/files/wx-auth-guide-animation.html" download="wx-auth-guide-animation.html" class="file-action-btn primary" title="直接下载 wx-auth-guide-animation.html">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+      <span>直接下载</span>
+    </a>
+    <a href="../files.html" class="file-action-btn" title="前往全站文件中心在线预览与管理">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+      <span>文件中心</span>
+    </a>
+  </div>
+</div>
+<hr>
+<h2 id="八-总结">八、总结</h2>
+<p>这套实现通过“集中配置 + 原生 SVG + 纯 CSS 关键帧”三个关键点，完成了一个轻量、无依赖、易修改的授权引导提示动画：</p>
+<ul>
+<li>文案全部集中在 <code>AUTH_GUIDE_CONFIG</code>，维护成本低；
+</li>
+<li>多元素共享同一动画周期，无需 JavaScript 即可实现节拍同步；
+</li>
+<li>SVG 与 CSS 全部内联，单文件即可运行和分发；
+</li>
+<li>既能作为小程序授权前的视觉引导，也便于改造成其他订阅、通知或确认类提示动画。
+</li>
+</ul>
+            </div>
+
+            <div class="post-block-footer" style="margin-top: 3.5rem; padding-top: 1.5rem; border-top: 1px dashed var(--border);">
+              <a href="../index.html" class="back-link">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
+                <span>返回文章列表</span>
+              </a>
+            </div>
+          </article>
+        </div>
+      </div>
+
+        <!-- 右侧文章大纲 TOC -->
+        <aside class="article-toc-panel" aria-label="文章目录大纲">
+          <div class="toc-box">
+            <div class="toc-box-title">本页导读 · 快速直达</div>
+            <ul class="toc-list">
+            <li>
+              <a href="#一-效果设计" class="toc-link" title="一、效果设计">一、效果设计</a>
+            </li>
+            <li>
+              <a href="#二-集中管理页面文案" class="toc-link" title="二、集中管理页面文案">二、集中管理页面文案</a>
+            </li>
+            <li>
+              <a href="#三-核心-html-结构" class="toc-link" title="三、核心 HTML 结构">三、核心 HTML 结构</a>
+            </li>
+            <li>
+              <a href="#四-纯-css-节拍动画" class="toc-link" title="四、纯 CSS 节拍动画">四、纯 CSS 节拍动画</a>
+            </li>
+            <li>
+              <a href="#1-统一动画周期" class="toc-link" title="1. 统一动画周期">1. 统一动画周期</a>
+            </li>
+            <li>
+              <a href="#2-开关滑动" class="toc-link" title="2. 开关滑动">2. 开关滑动</a>
+            </li>
+            <li>
+              <a href="#3-按钮高亮与点击反馈" class="toc-link" title="3. 按钮高亮与点击反馈">3. 按钮高亮与点击反馈</a>
+            </li>
+            <li>
+              <a href="#4-底部箭头浮动" class="toc-link" title="4. 底部箭头浮动">4. 底部箭头浮动</a>
+            </li>
+            <li>
+              <a href="#五-svg-图标与视觉细节" class="toc-link" title="五、SVG 图标与视觉细节">五、SVG 图标与视觉细节</a>
+            </li>
+            <li>
+              <a href="#六-如何接入真实微信订阅消息" class="toc-link" title="六、如何接入真实微信订阅消息">六、如何接入真实微信订阅消息</a>
+            </li>
+            <li>
+              <a href="#七-完整源码下载与在线预览" class="toc-link" title="七、完整源码下载与在线预览">七、完整源码下载与在线预览</a>
+            </li>
+            <li>
+              <a href="#八-总结" class="toc-link" title="八、总结">八、总结</a>
+            </li>
+            </ul>
+          </div>
+        </aside>
+    </main>
+
+  </div>
+
+  <!-- 全局回到顶部按钮 (右下角固定) -->
+  <button id="back-to-top-btn" class="back-to-top-btn" type="button" title="回到顶部" aria-label="回到顶部">
+    <svg class="back-to-top-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+      <polyline points="18 15 12 9 6 15"></polyline>
+    </svg>
+  </button>
+
+  <script defer src="../js/config.js?v=20261124a"></script>
+  <script defer src="../data/search-index.js?v=20261124a"></script>
+  <script defer src="../js/main.js?v=20261124a"></script>
+  <script defer src="../js/prism.js?v=20261124a"></script>
+  <script defer src="../js/search.js?v=20261124a"></script>
+  <script defer src="../js/file-preview.js?v=20261124a"></script>
+
+</body>
+</html>
