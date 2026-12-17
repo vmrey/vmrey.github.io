@@ -16,6 +16,27 @@ readTime: 6 分钟阅读
 
 > **说明**：本文示例是一套“授权动作示意动画”，用于引导用户理解操作顺序，不会直接调用微信授权接口。真实业务中仍需在用户点击后调用 `wx.requestSubscribeMessage`。
 
+<div class="nested-file-row standalone-file-card">
+  <div class="file-row-left">
+    <div class="file-type-pill" style="color: #10b981; border-color: #10b98140; background: rgba(16, 185, 129, 0.1);">
+      .HTML
+    </div>
+    <div class="file-name-meta">
+      <div class="file-name-line">
+        <span class="file-main-name">在线效果预览</span>
+        <span class="file-size-tag">实时动画</span>
+      </div>
+      <div class="file-desc-line" title="微信订阅消息授权引导提示动画实时预览">微信订阅消息授权引导提示动画（纯 CSS 节拍联动）</div>
+    </div>
+  </div>
+  <div class="file-row-actions">
+    <a href="../assets/files/wx-auth-guide-animation.html" target="_blank" rel="noopener noreferrer" class="file-action-btn primary" title="点击预览实时动画效果">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+      <span>预览效果</span>
+    </a>
+  </div>
+</div>
+
 ---
 
 ## 一、效果设计

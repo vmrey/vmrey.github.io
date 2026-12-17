@@ -71,8 +71,8 @@
     "articleSection": "前端开发"
   }
   </script>
-  <link rel="stylesheet" href="../css/style.css?v=20261124a">
-  <link rel="stylesheet" href="../css/prism.css?v=20261124a">
+  <link rel="stylesheet" href="../css/style.css?v=20261217a">
+  <link rel="stylesheet" href="../css/prism.css?v=20261217a">
 </head>
 <body>
 
@@ -338,6 +338,26 @@
 <p>在微信小程序或 H5 业务的订阅消息场景中，用户经常会看到系统弹出的授权窗口，但未必理解“打开通知开关”和“点击允许”之间的关系。通过一张简洁的引导卡片提前演示操作步骤，可以有效降低误操作率，提高订阅消息授权成功率。</p>
 <p>本文分享一套使用原生 HTML、SVG 与纯 CSS 关键帧动画实现的授权引导提示效果。整个功能只有一个 HTML 文件，零外部依赖，支持集中修改文案，并让开关、按钮和箭头按照统一节拍循环联动。</p>
 <blockquote><p><strong>说明</strong>：本文示例是一套“授权动作示意动画”，用于引导用户理解操作顺序，不会直接调用微信授权接口。真实业务中仍需在用户点击后调用 <code>wx.requestSubscribeMessage</code>。</p></blockquote>
+<div class="nested-file-row standalone-file-card">
+  <div class="file-row-left">
+    <div class="file-type-pill" style="color: #10b981; border-color: #10b98140; background: rgba(16, 185, 129, 0.1);">
+      .HTML
+    </div>
+    <div class="file-name-meta">
+      <div class="file-name-line">
+        <span class="file-main-name">在线效果预览</span>
+        <span class="file-size-tag">实时动画</span>
+      </div>
+      <div class="file-desc-line" title="微信订阅消息授权引导提示动画实时预览">微信订阅消息授权引导提示动画（纯 CSS 节拍联动）</div>
+    </div>
+  </div>
+  <div class="file-row-actions">
+    <a href="../assets/files/wx-auth-guide-animation.html" target="_blank" rel="noopener noreferrer" class="file-action-btn primary" title="点击预览实时动画效果">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+      <span>预览效果</span>
+    </a>
+  </div>
+</div>
 <hr>
 <h2 id="一-效果设计">一、效果设计</h2>
 <p>整个引导卡片由以下几个部分组成：</p>
@@ -685,12 +705,12 @@
     </svg>
   </button>
 
-  <script defer src="../js/config.js?v=20261124a"></script>
-  <script defer src="../data/search-index.js?v=20261124a"></script>
-  <script defer src="../js/main.js?v=20261124a"></script>
-  <script defer src="../js/prism.js?v=20261124a"></script>
-  <script defer src="../js/search.js?v=20261124a"></script>
-  <script defer src="../js/file-preview.js?v=20261124a"></script>
+  <script defer src="../js/config.js?v=20261217a"></script>
+  <script defer src="../data/search-index.js?v=20261217a"></script>
+  <script defer src="../js/main.js?v=20261217a"></script>
+  <script defer src="../js/prism.js?v=20261217a"></script>
+  <script defer src="../js/search.js?v=20261217a"></script>
+  <script defer src="../js/file-preview.js?v=20261217a"></script>
 
 </body>
 </html>

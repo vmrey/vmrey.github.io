@@ -3092,6 +3092,22 @@ del {
   font-size: inherit !important;
 }
 
+.preview-html-frame {
+  display: block;
+  width: 100%;
+  height: clamp(360px, 66vh, 640px);
+  border: 0;
+  border-radius: var(--radius-md);
+  background: var(--surface);
+}
+
+.file-preview-modal.is-fullscreen .preview-html-frame {
+  height: calc(100vh - 8.5rem);
+  height: calc(100dvh - 8.5rem);
+  min-height: 320px;
+  border-radius: 0;
+}
+
 .preview-binary-box {
   display: flex;
   flex-direction: column;

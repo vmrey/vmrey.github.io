@@ -2,8 +2,8 @@
  * ==============================================================================
  * vmrey.github.io 全站智能文件在线预览与下载系统 (Universal File Previewer)
  * ==============================================================================
- * 支持 .vue, .js, .sh, .bat, .txt, .json, .md, .css, .html 在线代码高亮预览与一键复制；
- * 支持 .zip, .rar 等二进制文件智能卡片预览与高速一键下载。
+ * 支持 .vue, .js, .sh, .bat, .txt, .json, .md, .css 在线代码高亮预览与一键复制；
+ * 支持 .html 实时效果渲染预览，以及 .zip, .rar 等二进制文件智能卡片预览与高速一键下载。
  */
 (function() {
   'use strict';
@@ -62,6 +62,7 @@
             <span>正在加载文件内容...</span>
           </div>
           <pre class="preview-code-block" id="preview-code-block" style="display: none;"><code id="preview-code-content"></code></pre>
+          <iframe class="preview-html-frame" id="preview-html-frame" title="HTML 实时效果预览" sandbox="allow-scripts" style="display: none;"></iframe>
           <div class="preview-binary-box" id="preview-binary-box" style="display: none;">
             <div class="binary-icon-wrap">
               <svg width="54" height="54" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>
@@ -155,6 +156,12 @@
         fullscreenBtn.setAttribute('title', '全屏显示');
         fullscreenBtn.setAttribute('aria-label', '全屏显示');
       }
+      const htmlFrame = document.getElementById('preview-html-frame');
+      if (htmlFrame) {
+        htmlFrame.onload = null;
+        htmlFrame.src = 'about:blank';
+        htmlFrame.style.display = 'none';
+      }
       document.body.style.overflow = '';
     }
   }
@@ -182,6 +189,7 @@
     const binaryTitle = document.getElementById('preview-binary-title');
     const binaryDesc = document.getElementById('preview-binary-desc');
     const binaryDownloadLink = document.getElementById('preview-binary-download-link');
+    const htmlFrame = document.getElementById('preview-html-frame');
 
     if (nameEl) nameEl.textContent = name;
     if (downloadBtn) {
@@ -191,6 +199,10 @@
     if (binaryDownloadLink) {
       binaryDownloadLink.href = fileUrl;
       binaryDownloadLink.setAttribute('download', name);
+    }
+    if (htmlFrame) {
+      htmlFrame.onload = null;
+      htmlFrame.style.display = 'none';
     }
 
     modalEl.classList.add('active');
@@ -206,6 +218,25 @@
       if (metaEl) metaEl.textContent = `${ext.toUpperCase()} 归档压缩包 · 二进制资源`;
       if (binaryTitle) binaryTitle.textContent = name;
       if (binaryDesc) binaryDesc.textContent = `此文件为 ${ext.toUpperCase()} 归档压缩包，不支持在线代码文本预览，请点击下方按钮直接下载到本地解压使用。`;
+      return;
+    }
+
+    // HTML 文件使用 iframe 实时渲染，直接展示真实交互效果
+    if (ext === 'html') {
+      if (copyBtn) copyBtn.style.display = 'none';
+      if (binaryBox) binaryBox.style.display = 'none';
+      if (codeBlock) codeBlock.style.display = 'none';
+      if (metaEl) metaEl.textContent = 'HTML 实时效果预览';
+      if (htmlFrame) {
+        if (loadingEl) loadingEl.style.display = 'flex';
+        htmlFrame.onload = () => {
+          if (loadingEl) loadingEl.style.display = 'none';
+          htmlFrame.style.display = 'block';
+        };
+        htmlFrame.src = fileUrl;
+      } else if (loadingEl) {
+        loadingEl.style.display = 'none';
+      }
       return;
     }
 
