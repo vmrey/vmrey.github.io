@@ -15,7 +15,7 @@
 ## 技术文章全景大纲 (Technical Articles - 共 78 篇)
 
 ### Linux 与服务端 (16 篇)
-- [Hysteria 2 全平台一键安装脚本：证书托管、防火墙放行与节点链接生成](https://vmrey.github.io/posts/hy2-install-6148.html): 基于 Bash 的 Hysteria 2 一键部署脚本，自动补齐依赖、托管 SSL 证书、生成 config.yaml、放行 UDP 端口、配置开机自启，并输出 IPv4/IPv6 节点链接。
+- [Hysteria 2 全平台一键安装脚本：证书托管、防火墙放行与节点链接生成](https://vmrey.github.io/posts/hy2-install-6148.html): 基于 Bash 的 Hysteria 2 终极稳定兼容版一键部署脚本，支持 Salamander 流量混淆、UDP 端口跳跃、证书托管、config.yaml 自动生成、防火墙持久化、开机自启与 IPv4/IPv6 节点链接输出。
 - [aaPanel 宝塔国际版极简安装与运维实战指南 (免手机绑定与 SSL 避坑救砖)](https://vmrey.github.io/posts/aapanel-0c1b.html): 深度剖析 aaPanel (宝塔国际版) 核心优势与官方纯净免费版一键安装方案，剔除 OpenClaw 与 Pro 商业捆绑，重点讲解 IP SSL 自签证书访问机制与面板 SSL 锁死时的终端救砖指令。
 - [Nginx 路径重写进阶：告别正则变量冲突，掌握命名捕获与内置变量极致写法](https://vmrey.github.io/posts/nginx-rewrite-vars-f411.html): 深入剖析 Nginx 中 location 与 rewrite 嵌套时 $1 位置变量被无情覆盖的经典根因，提供基于 PCRE 命名捕获 (?<name>) 与全局内置变量 $uri 的两种高级生产级重写写法及性能对比。
 - [Nginx 极简动态配置指南：一套规则承载 N 个微信小程序普通二维码与 H5 智能兜底](https://vmrey.github.io/posts/nginx-wx-qrcode-7fef.html): 深入解析微信小程序「普通链接二维码」底层工作机制，提供基于 Nginx 正则与 $host 动态变量的零运维重载架构，一套配置通吃成百上千个小程序的域名校验与 H5 智能唤起兜底。

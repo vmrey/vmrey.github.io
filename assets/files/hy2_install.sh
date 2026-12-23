@@ -37,7 +37,7 @@ read_prompt() {
 }
 
 echo -e "${GREEN}=================================================${NC}"
-echo -e "${GREEN}  Hysteria 2 一键安装脚本 (全平台增强兼容版)      ${NC}"
+echo -e "${GREEN}  Hysteria 2 一键安装脚本 (终极稳定兼容版)        ${NC}"
 echo -e "${GREEN}=================================================${NC}"
 
 # 0. 检查并补齐基础依赖 (兼容极简版 Debian/Ubuntu/CentOS/Alma/Rocky)
@@ -45,6 +45,7 @@ MISSING_PKGS=()
 command -v curl &>/dev/null || MISSING_PKGS+=("curl")
 command -v openssl &>/dev/null || MISSING_PKGS+=("openssl")
 command -v ss &>/dev/null || MISSING_PKGS+=("iproute2")
+command -v iptables &>/dev/null || MISSING_PKGS+=("iptables")
 
 if ! command -v crontab &>/dev/null; then
     if command -v apt-get &>/dev/null; then
@@ -68,7 +69,7 @@ fi
 # 确保 cron 服务处于运行状态（用于后续证书自动续签同步）
 systemctl enable --now cron >/dev/null 2>&1 || systemctl enable --now crond >/dev/null 2>&1 || true
 
-# 1. 交互式获取域名（自动清洗纯域名用于 SNI，并自动拼接 https:// 用于伪装网址）
+# 1. 交互式获取域名
 while true; do
     read_prompt "1. 请输入绑定域名 (如 example.com): " RAW_DOMAIN
     RAW_DOMAIN=$(echo "$RAW_DOMAIN" | tr -d ' ')
@@ -79,10 +80,8 @@ while true; do
     fi
 done
 
-# 提取纯域名（去掉可能误输入的 http://、https:// 和末尾 /）
 CLEAN_DOMAIN=$(echo "$RAW_DOMAIN" | sed -E 's#^https?://##; s#/.*$##')
 
-# 自动拼接伪装网址（如果用户自带了 http:// 或 https:// 则保留，否则自动拼接 https://）
 if [[ "$RAW_DOMAIN" =~ ^https?:// ]]; then
     MASQ_URL="${RAW_DOMAIN%/}"
 else
@@ -92,16 +91,22 @@ fi
 echo -e "${CYAN}   -> 识别纯域名 (SNI): ${CLEAN_DOMAIN}${NC}"
 echo -e "${CYAN}   -> 自动拼接伪装网址: ${MASQ_URL}${NC}"
 
-# 2. 交互式获取监听端口
-read_prompt "2. 请输入 Hysteria 2 监听的 UDP 端口 [默认: 443]: " HY2_PORT
-HY2_PORT=${HY2_PORT:-443}
+# 2. 交互式获取主监听端口
+while true; do
+    read_prompt "2. 请输入 Hysteria 2 主监听 UDP 端口 [默认: 443]: " HY2_PORT
+    HY2_PORT=${HY2_PORT:-443}
+    if [[ "$HY2_PORT" =~ ^[0-9]+$ ]] && (( HY2_PORT >= 1 && HY2_PORT <= 65535 )); then
+        break
+    else
+        echo -e "${RED}   端口号必须是 1-65535 之间的数字！${NC}"
+    fi
+done
 
-# 检查 UDP 端口是否已被占用（如 Nginx 开启了 HTTP/3）
 if ss -ulnp 2>/dev/null | grep -q ":${HY2_PORT} "; then
     echo -e "${YELLOW}   警告: 检测到 UDP ${HY2_PORT} 端口当前已被占用（可能是 Nginx 开启了 HTTP/3），可能会导致启动冲突！${NC}"
 fi
 
-# 3. 交互式获取证书的两个地址（提供宝塔默认路径作为快捷默认值，直接回车即可）
+# 3. 交互式获取证书路径
 DEFAULT_CERT="/www/server/panel/vhost/cert/${CLEAN_DOMAIN}/fullchain.pem"
 DEFAULT_KEY="/www/server/panel/vhost/cert/${CLEAN_DOMAIN}/privkey.pem"
 
@@ -125,10 +130,52 @@ while true; do
     fi
 done
 
-# 自动生成 16-24 位随机强密钥
+# 5. 交互式配置 Salamander 流量混淆
+read_prompt "5. 是否开启 Salamander 流量混淆? [Y/n, 默认: Y]: " ENABLE_OBFS
+ENABLE_OBFS=${ENABLE_OBFS:-Y}
+OBFS_PASS=""
+if [[ "$ENABLE_OBFS" =~ ^[Yy]$ ]]; then
+    read_prompt "   请输入自定义混淆密码 (直接回车则自动生成 16-24 位随机密码): " CUSTOM_OBFS
+    CUSTOM_OBFS=$(echo "$CUSTOM_OBFS" | tr -d ' ')
+    if [[ -n "$CUSTOM_OBFS" ]]; then
+        OBFS_PASS="$CUSTOM_OBFS"
+    else
+        OBFS_LEN=$(shuf -i 16-24 -n 1 2>/dev/null || echo 20)
+        OBFS_PASS=$(tr -dc 'A-Za-z0-9' </dev/urandom | head -c "$OBFS_LEN")
+    fi
+    echo -e "${CYAN}   -> 已开启 Salamander 混淆，混淆密码: ${OBFS_PASS}${NC}"
+else
+    echo -e "${CYAN}   -> 已跳过流量混淆${NC}"
+fi
+
+# 6. 交互式配置端口跳跃 (Port Hopping)
+read_prompt "6. 是否开启 UDP 端口跳跃 (防 QoS 限速)? [Y/n, 默认: Y]: " ENABLE_HOPPING
+ENABLE_HOPPING=${ENABLE_HOPPING:-Y}
+HOP_RANGE=""
+HOP_START=""
+HOP_END=""
+if [[ "$ENABLE_HOPPING" =~ ^[Yy]$ ]]; then
+    while true; do
+        read_prompt "   请输入跳跃端口范围 (格式: 起始端口-结束端口) [默认: 20000-50000]: " HOP_RANGE
+        HOP_RANGE=${HOP_RANGE:-20000-50000}
+        if [[ "$HOP_RANGE" =~ ^([0-9]+)-([0-9]+)$ ]]; then
+            HOP_START="${BASH_REMATCH[1]}"
+            HOP_END="${BASH_REMATCH[2]}"
+            if (( HOP_START >= 1024 && HOP_END <= 65535 && HOP_START < HOP_END )); then
+                echo -e "${CYAN}   -> 已设置端口跳跃范围: UDP ${HOP_START}-${HOP_END} -> 转发至 ${HY2_PORT}${NC}"
+                break
+            fi
+        fi
+        echo -e "${RED}   端口范围格式错误或超出合法区间 (1024-65535)，请重新输入！${NC}"
+    done
+else
+    echo -e "${CYAN}   -> 已跳过端口跳跃${NC}"
+fi
+
+# 自动生成 16-24 位主连接随机强密钥
 PASS_LEN=$(shuf -i 16-24 -n 1 2>/dev/null || echo 20)
 HY2_PASS=$(tr -dc 'A-Za-z0-9' </dev/urandom | head -c "$PASS_LEN")
-echo -e "${CYAN}   -> 已自动生成 ${PASS_LEN} 位随机密钥: ${HY2_PASS}${NC}"
+echo -e "${CYAN}   -> 已自动生成 ${PASS_LEN} 位主连接密钥: ${HY2_PASS}${NC}"
 
 echo -e "\n${YELLOW}[1/5] 正在调用官方脚本安装 Hysteria 2 核心...${NC}"
 bash <(curl -fsSL https://get.hy2.sh/)
@@ -145,15 +192,13 @@ chown -R hysteria:hysteria /etc/hysteria/cert
 chmod 644 /etc/hysteria/cert/fullchain.pem
 chmod 600 /etc/hysteria/cert/privkey.pem
 
-# 兼容 RHEL/CentOS/AlmaLinux/Rocky 的 SELinux 上下文
 if command -v restorecon &>/dev/null; then
     restorecon -Rv /etc/hysteria/cert >/dev/null 2>&1 || true
 fi
 
-# 添加每日自动同步证书的定时任务，防止宝塔/Certbot 续签后证书过期
 if command -v crontab &>/dev/null; then
     CRON_JOB="15 3 * * * cp -f \"${CERT_PATH}\" /etc/hysteria/cert/fullchain.pem && cp -f \"${KEY_PATH}\" /etc/hysteria/cert/privkey.pem && chown -R hysteria:hysteria /etc/hysteria/cert && chmod 600 /etc/hysteria/cert/privkey.pem && (command -v restorecon >/dev/null 2>&1 && restorecon -Rv /etc/hysteria/cert >/dev/null 2>&1 || true) && systemctl restart hysteria-server.service >/dev/null 2>&1"
-    (crontab -l 2>/dev/null | grep -v "/etc/hysteria/cert/fullchain.pem"; echo "$CRON_JOB") | crontab -
+    (crontab -l 2>/dev/null | grep -v "/etc/hysteria/cert/fullchain.pem" | grep -v "^$"; echo "$CRON_JOB") | crontab -
 fi
 
 echo -e "\n${YELLOW}[3/5] 正在生成 /etc/hysteria/config.yaml 配置文件...${NC}"
@@ -167,6 +212,19 @@ tls:
 auth:
   type: password
   password: ${HY2_PASS}
+EOF
+
+if [[ -n "$OBFS_PASS" ]]; then
+cat >> /etc/hysteria/config.yaml <<EOF
+
+obfs:
+  type: salamander
+  salamander:
+    password: ${OBFS_PASS}
+EOF
+fi
+
+cat >> /etc/hysteria/config.yaml <<EOF
 
 masquerade:
   type: proxy
@@ -175,42 +233,120 @@ masquerade:
     rewriteHost: true
 EOF
 
-echo -e "\n${YELLOW}[4/5] 正在检查并放行防火墙 UDP ${HY2_PORT} 端口...${NC}"
+echo -e "\n${YELLOW}[4/5] 正在配置防火墙规则及跨重启持久化端口跳跃...${NC}"
+
+# 封装清理旧 NAT 跳跃规则的函数 (按 comment 精确匹配，避免更换端口后旧规则残留)
+clean_old_nat_rules() {
+    if command -v iptables &>/dev/null; then
+        while iptables -t nat -S PREROUTING 2>/dev/null | grep -q "hy2_port_hopping"; do
+            RULE=$(iptables -t nat -S PREROUTING | grep "hy2_port_hopping" | head -n 1 | sed 's/^-A /-D /')
+            iptables -t nat $RULE 2>/dev/null || break
+        done
+    fi
+    if command -v ip6tables &>/dev/null; then
+        while ip6tables -t nat -S PREROUTING 2>/dev/null | grep -q "hy2_port_hopping"; do
+            RULE6=$(ip6tables -t nat -S PREROUTING | grep "hy2_port_hopping" | head -n 1 | sed 's/^-A /-D /')
+            ip6tables -t nat $RULE6 2>/dev/null || break
+        done
+    fi
+}
+
+# 4.1 清理可能存在的旧版本脚本 NAT 规则
+clean_old_nat_rules
+
+# 4.2 处理系统防火墙放行与转发
 if command -v ufw &>/dev/null && ufw status 2>/dev/null | grep -q "Status: active"; then
-    # 情况 1: UFW 已开启 (Ubuntu / Debian)
     ufw allow "${HY2_PORT}/udp" >/dev/null 2>&1
-    echo -e "${GREEN}已通过 UFW 自动放行 ${HY2_PORT}/udp (规则已自动持久化)${NC}"
+    if [[ -n "$HOP_RANGE" ]]; then
+        ufw allow "${HOP_START}:${HOP_END}/udp" >/dev/null 2>&1
+        echo -e "${GREEN}已通过 UFW 放行 ${HY2_PORT}/udp 及跳跃端口段 ${HOP_START}:${HOP_END}/udp${NC}"
+    else
+        echo -e "${GREEN}已通过 UFW 自动放行 ${HY2_PORT}/udp${NC}"
+    fi
 
 elif command -v firewall-cmd &>/dev/null && systemctl is-active --quiet firewalld; then
-    # 情况 2: Firewalld 已开启 (CentOS / AlmaLinux / Rocky)
     firewall-cmd --permanent --add-port="${HY2_PORT}/udp" >/dev/null 2>&1
+    # 清理 firewalld 旧转发规则
+    OLD_FWDS=$(firewall-cmd --permanent --list-forward-ports 2>/dev/null | tr ' ' '\n' | grep "proto=udp" || true)
+    for fwd in $OLD_FWDS; do
+        firewall-cmd --permanent --remove-forward-port="$fwd" >/dev/null 2>&1 || true
+    done
+    if [[ -n "$HOP_RANGE" ]]; then
+        firewall-cmd --permanent --add-port="${HOP_START}-${HOP_END}/udp" >/dev/null 2>&1
+        firewall-cmd --permanent --add-forward-port="port=${HOP_START}-${HOP_END}:proto=udp:toport=${HY2_PORT}" >/dev/null 2>&1
+        echo -e "${GREEN}已通过 Firewalld 原生配置放行及端口跳跃 (${HOP_START}-${HOP_END} -> ${HY2_PORT})${NC}"
+    else
+        echo -e "${GREEN}已通过 Firewalld 自动放行 ${HY2_PORT}/udp${NC}"
+    fi
     firewall-cmd --reload >/dev/null 2>&1
-    echo -e "${GREEN}已通过 Firewalld 自动放行 ${HY2_PORT}/udp (已重载并持久化)${NC}"
 
 elif command -v iptables &>/dev/null && { iptables -S INPUT 2>/dev/null | grep -qE "\-P INPUT (DROP|REJECT)|DROP|REJECT"; }; then
-    # 情况 3: UFW 和 Firewalld 均未开启，但底层 iptables 存在默认拦截规则 (甲骨文云 / 精简镜像)
     iptables -C INPUT -p udp --dport "${HY2_PORT}" -j ACCEPT 2>/dev/null || \
         iptables -I INPUT 1 -p udp --dport "${HY2_PORT}" -j ACCEPT 2>/dev/null
+    if [[ -n "$HOP_RANGE" ]]; then
+        iptables -C INPUT -p udp --dport "${HOP_START}:${HOP_END}" -j ACCEPT 2>/dev/null || \
+            iptables -I INPUT 1 -p udp --dport "${HOP_START}:${HOP_END}" -j ACCEPT 2>/dev/null
+    fi
 
     if command -v ip6tables &>/dev/null && { ip6tables -S INPUT 2>/dev/null | grep -qE "\-P INPUT (DROP|REJECT)|DROP|REJECT"; }; then
         ip6tables -C INPUT -p udp --dport "${HY2_PORT}" -j ACCEPT 2>/dev/null || \
             ip6tables -I INPUT 1 -p udp --dport "${HY2_PORT}" -j ACCEPT 2>/dev/null
+        if [[ -n "$HOP_RANGE" ]]; then
+            ip6tables -C INPUT -p udp --dport "${HOP_START}:${HOP_END}" -j ACCEPT 2>/dev/null || \
+                ip6tables -I INPUT 1 -p udp --dport "${HOP_START}:${HOP_END}" -j ACCEPT 2>/dev/null
+        fi
     fi
-
-    # 尝试多种方式持久化保存 iptables 规则
-    if command -v netfilter-persistent &>/dev/null; then
-        netfilter-persistent save >/dev/null 2>&1
-    elif [[ -d /etc/iptables ]] && command -v iptables-save &>/dev/null; then
-        iptables-save > /etc/iptables/rules.v4 2>/dev/null
-        command -v ip6tables-save &>/dev/null && ip6tables-save > /etc/iptables/rules.v6 2>/dev/null
-    elif [[ -d /etc/sysconfig ]] && command -v iptables-save &>/dev/null; then
-        iptables-save > /etc/sysconfig/iptables 2>/dev/null
-        command -v ip6tables-save &>/dev/null && ip6tables-save > /etc/sysconfig/ip6tables 2>/dev/null
-    fi
-    echo -e "${GREEN}检测到 iptables 拦截规则，已插入放行 ${HY2_PORT}/udp 并尝试持久化保存${NC}"
-
+    echo -e "${GREEN}检测到底层 iptables 拦截策略，已放行相应 UDP 端口${NC}"
 else
-    echo -e "${YELLOW}未检测到活跃的系统防火墙拦截，如使用宝塔面板或云厂商安全组，请确保放行 UDP ${HY2_PORT}。${NC}"
+    echo -e "${YELLOW}未检测到活跃的系统防火墙拦截。${NC}"
+fi
+
+# 4.3 为非 Firewalld 环境配置独立 systemd 服务持久化 NAT 端口跳跃规则 (确保服务器重启不丢失)
+HOP_SERVICE="/etc/systemd/system/hy2-port-hopping.service"
+HOP_SCRIPT="/etc/hysteria/port-hopping.sh"
+
+if [[ -n "$HOP_RANGE" ]] && ! { command -v firewall-cmd &>/dev/null && systemctl is-active --quiet firewalld; }; then
+    cat > "$HOP_SCRIPT" <<EOF
+#!/usr/bin/env bash
+while iptables -t nat -S PREROUTING 2>/dev/null | grep -q "hy2_port_hopping"; do
+    RULE=\$(iptables -t nat -S PREROUTING | grep "hy2_port_hopping" | head -n 1 | sed 's/^-A /-D /')
+    iptables -t nat \$RULE 2>/dev/null || break
+done
+iptables -t nat -A PREROUTING -p udp --dport ${HOP_START}:${HOP_END} -m comment --comment "hy2_port_hopping" -j REDIRECT --to-ports ${HY2_PORT}
+
+if command -v ip6tables &>/dev/null; then
+    while ip6tables -t nat -S PREROUTING 2>/dev/null | grep -q "hy2_port_hopping"; do
+        RULE6=\$(ip6tables -t nat -S PREROUTING | grep "hy2_port_hopping" | head -n 1 | sed 's/^-A /-D /')
+        ip6tables -t nat \$RULE6 2>/dev/null || break
+    done
+    ip6tables -t nat -A PREROUTING -p udp --dport ${HOP_START}:${HOP_END} -m comment --comment "hy2_port_hopping" -j REDIRECT --to-ports ${HY2_PORT} 2>/dev/null || true
+fi
+EOF
+    chmod +x "$HOP_SCRIPT"
+
+    cat > "$HOP_SERVICE" <<EOF
+[Unit]
+Description=Hysteria 2 UDP Port Hopping NAT Rules
+After=network-online.target ufw.service
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/bin/bash ${HOP_SCRIPT}
+
+[Install]
+WantedBy=multi-user.target
+EOF
+    systemctl daemon-reload
+    systemctl enable --now hy2-port-hopping.service >/dev/null 2>&1
+    echo -e "${GREEN}已创建并启用 hy2-port-hopping.service 守护服务，端口跳跃规则重启永久生效${NC}"
+elif [[ -z "$HOP_RANGE" ]] && [[ -f "$HOP_SERVICE" ]]; then
+    # 如果用户重跑脚本选择关闭端口跳跃，则自动清理并禁用旧的守护服务
+    systemctl disable --now hy2-port-hopping.service >/dev/null 2>&1 || true
+    rm -f "$HOP_SERVICE" "$HOP_SCRIPT"
+    systemctl daemon-reload
+    echo -e "${CYAN}已清理旧的端口跳跃守护服务${NC}"
 fi
 
 echo -e "\n${YELLOW}[5/5] 正在启动 Hysteria 2 服务并设置开机自启...${NC}"
@@ -219,17 +355,36 @@ systemctl restart hysteria-server.service
 
 sleep 2
 
-# 检查服务状态
-if systemctl is-active --quiet hysteria-server.service; then
-    # 优先获取 IPv4，若为纯 IPv6 单栈机器则自动回退获取 IPv6 并加方括号
-    SERVER_IP=$(curl -s4 --max-time 5 ifconfig.me || curl -s4 --max-time 5 ip.sb || true)
-    if [[ -z "$SERVER_IP" ]]; then
-        IPV6_ADDR=$(curl -s6 --max-time 5 ifconfig.me || curl -s6 --max-time 5 ip.sb || true)
-        if [[ -n "$IPV6_ADDR" ]]; then
-            SERVER_IP="[${IPV6_ADDR}]"
-        else
-            SERVER_IP="你的服务器IP"
+# 多源轮询并正则校验公网 IP，避免返回 HTML 错误页污染链接
+get_public_ip() {
+    local ip=""
+    for url in "https://api.ipify.org" "https://icanhazip.com" "https://ifconfig.me" "https://ip.sb"; do
+        ip=$(curl -s4 --max-time 4 "$url" 2>/dev/null | tr -d ' \r\n')
+        if [[ "$ip" =~ ^([0-9]{1,3}\.){3}[0-9]{1,3}$ ]]; then
+            echo "$ip"
+            return 0
         fi
+    done
+    for url in "https://api6.ipify.org" "https://icanhazip.com" "https://ifconfig.me" "https://ip.sb"; do
+        ip=$(curl -s6 --max-time 4 "$url" 2>/dev/null | tr -d ' \r\n')
+        if [[ "$ip" =~ ^[0-9a-fA-F:]+$ ]] && [[ "$ip" == *":"* ]]; then
+            echo "[${ip}]"
+            return 0
+        fi
+    done
+    echo "你的服务器IP"
+}
+
+# 检查服务状态并生成客户端链接
+if systemctl is-active --quiet hysteria-server.service; then
+    SERVER_IP=$(get_public_ip)
+
+    URI_PARAMS="sni=${CLEAN_DOMAIN}"
+    if [[ -n "$HOP_RANGE" ]]; then
+        URI_PARAMS="${URI_PARAMS}&mport=${HOP_RANGE}"
+    fi
+    if [[ -n "$OBFS_PASS" ]]; then
+        URI_PARAMS="${URI_PARAMS}&obfs=salamander&obfs-password=${OBFS_PASS}"
     fi
 
     echo -e "\n${GREEN}=================================================${NC}"
@@ -237,16 +392,34 @@ if systemctl is-active --quiet hysteria-server.service; then
     echo -e "${GREEN}=================================================${NC}"
     echo -e "服务器 IP:         ${YELLOW}${SERVER_IP}${NC}"
     echo -e "绑定域名 (SNI):    ${YELLOW}${CLEAN_DOMAIN}${NC}"
-    echo -e "端口 (UDP):        ${YELLOW}${HY2_PORT}${NC}"
+    echo -e "主监听端口 (UDP):  ${YELLOW}${HY2_PORT}${NC}"
+    if [[ -n "$HOP_RANGE" ]]; then
+        echo -e "端口跳跃范围:      ${YELLOW}${HOP_RANGE} (UDP, 已配置开机自启守护)${NC}"
+    else
+        echo -e "端口跳跃范围:      未开启"
+    fi
     echo -e "连接密钥 (${#HY2_PASS}位):    ${YELLOW}${HY2_PASS}${NC}"
+    if [[ -n "$OBFS_PASS" ]]; then
+        echo -e "流量混淆模式:      ${YELLOW}salamander${NC}"
+        echo -e "混淆密码 (${#OBFS_PASS}位):    ${YELLOW}${OBFS_PASS}${NC}"
+    else
+        echo -e "流量混淆模式:      未开启"
+    fi
     echo -e "伪装网址:          ${MASQ_URL}"
-    echo -e "托管证书目录:      /etc/hysteria/cert/ (已配置每日 03:15 自动同步)"
+    echo -e "托管证书目录:      /etc/hysteria/cert/ (每日 03:15 自动同步)"
     echo -e "-------------------------------------------------"
     echo -e "${CYAN}方式 1：IP 直连链接 (推荐，无论域名是否开启 Cloudflare CDN 均可直接连接):${NC}"
-    echo -e "${GREEN}hy2://${HY2_PASS}@${SERVER_IP}:${HY2_PORT}/?sni=${CLEAN_DOMAIN}#Hy2_Node_${CLEAN_DOMAIN}${NC}"
+    echo -e "${GREEN}hy2://${HY2_PASS}@${SERVER_IP}:${HY2_PORT}/?${URI_PARAMS}#Hy2_Node_${CLEAN_DOMAIN}${NC}"
     echo -e "\n${CYAN}方式 2：域名直连链接 (仅限域名未开启 Cloudflare 小黄云/灰云直连时使用):${NC}"
-    echo -e "${GREEN}hy2://${HY2_PASS}@${CLEAN_DOMAIN}:${HY2_PORT}/?sni=${CLEAN_DOMAIN}#Hy2_Domain_${CLEAN_DOMAIN}${NC}"
+    echo -e "${GREEN}hy2://${HY2_PASS}@${CLEAN_DOMAIN}:${HY2_PORT}/?${URI_PARAMS}#Hy2_Domain_${CLEAN_DOMAIN}${NC}"
     echo -e "${GREEN}=================================================${NC}"
+
+    if [[ -n "$HOP_RANGE" ]]; then
+        if [[ -d "/www/server/panel" ]]; then
+            echo -e "${YELLOW}检测到宝塔面板环境：请前往宝塔「安全」面板放行 UDP ${HY2_PORT} 及 ${HOP_START}:${HOP_END} 端口！${NC}"
+        fi
+        echo -e "${YELLOW}云厂商安全组提示：如使用阿里云/腾讯云/甲骨文等，请务必在网页控制台安全组放行 UDP ${HY2_PORT} 及 ${HOP_START}-${HOP_END}！${NC}"
+    fi
 else
     echo -e "\n${RED}服务启动失败！请运行以下命令查看具体报错：${NC}"
     echo -e "journalctl -u hysteria-server.service -n 30 --no-pager"

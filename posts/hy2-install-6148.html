@@ -4,8 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>Hysteria 2 全平台一键安装脚本：证书托管、防火墙放行与节点链接生成 - vmrey.github.io</title>
-  <meta name="description" content="基于 Bash 的 Hysteria 2 一键部署脚本，自动补齐依赖、托管 SSL 证书、生成 config.yaml、放行 UDP 端口、配置开机自启，并输出 IPv4/IPv6 节点链接。">
-  <meta name="keywords" content="Linux, Hysteria2, Shell, 证书, 防火墙, 网络代理">
+  <meta name="description" content="基于 Bash 的 Hysteria 2 终极稳定兼容版一键部署脚本，支持 Salamander 流量混淆、UDP 端口跳跃、证书托管、config.yaml 自动生成、防火墙持久化、开机自启与 IPv4/IPv6 节点链接输出。">
+  <meta name="keywords" content="Linux, Hysteria2, Salamander, 端口跳跃, Shell, 证书, 防火墙">
   <meta name="author" content="vmrey">
   <meta name="robots" content="index, follow">
   <meta name="google-site-verification" content="Vi8ircfK8SuZNzZBrtU7av_aXeiUKrLDKgef-84unTM">
@@ -18,14 +18,14 @@
   <meta property="og:site_name" content="vmrey's Blog">
   <meta property="og:type" content="article">
   <meta property="og:title" content="Hysteria 2 全平台一键安装脚本：证书托管、防火墙放行与节点链接生成 - vmrey.github.io">
-  <meta property="og:description" content="基于 Bash 的 Hysteria 2 一键部署脚本，自动补齐依赖、托管 SSL 证书、生成 config.yaml、放行 UDP 端口、配置开机自启，并输出 IPv4/IPv6 节点链接。">
+  <meta property="og:description" content="基于 Bash 的 Hysteria 2 终极稳定兼容版一键部署脚本，支持 Salamander 流量混淆、UDP 端口跳跃、证书托管、config.yaml 自动生成、防火墙持久化、开机自启与 IPv4/IPv6 节点链接输出。">
   <meta property="og:url" content="https://vmrey.github.io/posts/hy2-install-6148.html">
   <meta property="og:image" content="https://vmrey.github.io/favicon.svg">
 
   <!-- Twitter / X 社交卡片 -->
   <meta name="twitter:card" content="summary">
   <meta name="twitter:title" content="Hysteria 2 全平台一键安装脚本：证书托管、防火墙放行与节点链接生成 - vmrey.github.io">
-  <meta name="twitter:description" content="基于 Bash 的 Hysteria 2 一键部署脚本，自动补齐依赖、托管 SSL 证书、生成 config.yaml、放行 UDP 端口、配置开机自启，并输出 IPv4/IPv6 节点链接。">
+  <meta name="twitter:description" content="基于 Bash 的 Hysteria 2 终极稳定兼容版一键部署脚本，支持 Salamander 流量混淆、UDP 端口跳跃、证书托管、config.yaml 自动生成、防火墙持久化、开机自启与 IPv4/IPv6 节点链接输出。">
   <meta name="twitter:image" content="https://vmrey.github.io/favicon.svg">
 
   <!-- 页面绘制前同步初始化深浅色主题，彻底杜绝首屏白屏闪烁 (Anti-FOUC) -->
@@ -47,7 +47,7 @@
     "@context": "https://schema.org",
     "@type": "BlogPosting",
     "headline": "Hysteria 2 全平台一键安装脚本：证书托管、防火墙放行与节点链接生成",
-    "description": "基于 Bash 的 Hysteria 2 一键部署脚本，自动补齐依赖、托管 SSL 证书、生成 config.yaml、放行 UDP 端口、配置开机自启，并输出 IPv4/IPv6 节点链接。",
+    "description": "基于 Bash 的 Hysteria 2 终极稳定兼容版一键部署脚本，支持 Salamander 流量混淆、UDP 端口跳跃、证书托管、config.yaml 自动生成、防火墙持久化、开机自启与 IPv4/IPv6 节点链接输出。",
     "datePublished": "2026-12-23",
     "dateModified": "2026-12-23",
     "author": {
@@ -67,7 +67,7 @@
       "@type": "WebPage",
       "@id": "https://vmrey.github.io/posts/hy2-install-6148.html"
     },
-    "keywords": "Linux, Hysteria2, Shell, 证书, 防火墙, 网络代理",
+    "keywords": "Linux, Hysteria2, Salamander, 端口跳跃, Shell, 证书, 防火墙",
     "articleSection": "Linux 与服务端"
   }
   </script>
@@ -327,7 +327,7 @@
             <span>·</span>
             <time datetime="2026-12-23">2026-12-23</time>
             <span>·</span>
-            <span>9 分钟阅读</span>
+            <span>10 分钟阅读</span>
           </div>
         </header>
 
@@ -335,8 +335,8 @@
         <div class="article-layout">
           <article class="article-content" id="main-content">
             <div class="prose">
-<p>Hysteria 2 是基于 QUIC 的现代网络传输工具，适合在 Linux 服务器上快速搭建高性能加密通道。实际部署时，真正耗时的往往不是安装核心，而是证书路径、目录权限、每日续签同步、防火墙规则、系统自启以及客户端链接整理这些琐碎环节。</p>
-<p>本文分享一套可直接使用的 <code>hy2_install.sh</code> 一键安装脚本。它会自动识别常见 Linux 发行版，补齐缺失依赖，引导填写域名、UDP 端口和证书路径，并完成 Hysteria 2 的安装、配置与验证。</p>
+<p>Hysteria 2 是基于 QUIC 的现代网络传输工具，适合在 Linux 服务器上快速搭建高性能加密通道。实际部署时，真正耗时的往往不是安装核心，而是证书路径、目录权限、每日续签同步、防火墙规则、系统自启、流量混淆、端口跳跃以及客户端链接整理这些琐碎环节。</p>
+<p>本文分享一套可直接使用的 <code>hy2_install.sh</code> 一键安装脚本。最新版本已升级为“终极稳定兼容版”，在自动部署 Hysteria 2 的基础上，新增 Salamander 流量混淆、UDP 端口跳跃、NAT 规则持久化、多源公网 IP 校验与旧规则清理等能力。</p>
 <div class="nested-file-row standalone-file-card">
   <div class="file-row-left">
     <div class="file-type-pill" style="color: #a855f7; border-color: #a855f740; background: rgba(168, 85, 247, 0.1);">
@@ -347,7 +347,7 @@
         <span class="file-main-name">hy2_install.sh</span>
         <span class="file-size-tag">Shell 脚本</span>
       </div>
-      <div class="file-desc-line" title="Hysteria 2 全平台一键安装与证书托管脚本（自动配置伪装、防火墙、自启与节点链接）">Hysteria 2 全平台一键安装与证书托管脚本（自动配置伪装、防火墙、自启与节点链接）</div>
+      <div class="file-desc-line" title="Hysteria 2 终极稳定兼容版一键安装脚本（支持 Salamander 混淆、UDP 端口跳跃、证书托管、防火墙持久化与节点链接生成）">Hysteria 2 终极稳定兼容版一键安装脚本（支持 Salamander 混淆、UDP 端口跳跃、证书托管、防火墙持久化与节点链接生成）</div>
     </div>
   </div>
   <div class="file-row-actions">
@@ -362,15 +362,19 @@
   </div>
 </div>
 <h2 id="一-脚本解决哪些问题">一、脚本解决哪些问题</h2>
-<p>手动部署 Hysteria 2 通常需要依次处理以下事项，而脚本将这些步骤串成了一条完整流水线：</p>
+<p>手动部署 Hysteria 2 通常需要处理以下事项，而“终极稳定兼容版”脚本将这些步骤串成了一条完整流水线：</p>
 <ul>
-<li>检查并补齐 <code>curl</code>、<code>openssl</code>、<code>iproute2</code>、<code>cron/cronie</code> 等基础依赖；
+<li>检查并补齐 <code>curl</code>、<code>openssl</code>、<code>iproute2</code>（提供 <code>ss</code>）、<code>iptables</code> 与 <code>cron/cronie</code> 等基础依赖；
 </li>
 <li>自动清洗输入的域名，分离纯域名 SNI 与伪装站点 URL；
 </li>
-<li>检测 UDP 端口占用情况，降低与 Nginx HTTP/3 冲突的概率；
+<li>对主监听 UDP 端口进行 <code>1-65535</code> 范围校验，并通过 <code>ss -ulnp</code> 检测端口占用；
 </li>
-<li>自动生成 16～24 位随机字母数字密码；
+<li>自动生成 16～24 位随机主连接密码；
+</li>
+<li>可选开启 Salamander 流量混淆，支持自定义混淆密码或自动生成 16～24 位密码；
+</li>
+<li>可选开启 UDP 端口跳跃（Port Hopping），默认范围 <code>20000-50000</code>，用于降低 QoS 限速影响；
 </li>
 <li>调用 Hysteria 2 官方脚本安装最新版核心；
 </li>
@@ -378,28 +382,33 @@
 </li>
 <li>写入每日证书同步任务，证书续签后自动重启服务；
 </li>
-<li>生成 <code>/etc/hysteria/config.yaml</code> 配置文件；
+<li>生成 <code>/etc/hysteria/config.yaml</code>，并按需写入 <code>obfs</code> 混淆配置与 <code>masquerade</code> 伪装代理配置；
 </li>
-<li>自动适配 UFW、Firewalld 与 iptables 放行 UDP 端口；
+<li>自动适配 UFW、Firewalld 与 iptables，放行主端口及端口跳跃范围；
+</li>
+<li>为非 Firewalld 环境创建独立的 <code>hy2-port-hopping.service</code>，通过 systemd 持久化 NAT 端口跳跃规则；
+</li>
+<li>每次运行时自动清理旧版 <code>hy2_port_hopping</code> NAT 规则，避免更换端口后残留冲突；
 </li>
 <li>启动并设置 <code>hysteria-server.service</code> 开机自启；
 </li>
-<li>优先获取公网 IPv4，纯 IPv6 环境下自动回退并输出带方括号的地址；
+<li>轮询多个公网 IP 接口并进行正则校验，优先获取 IPv4，纯 IPv6 环境自动输出带方括号的地址；
 </li>
-<li>最终直接生成 IP 直连与域名直连两种 <code>hy2://</code> 节点链接。
+<li>生成带 <code>sni</code>、<code>mport</code>、<code>obfs</code> 参数的 IP 直连与域名直连节点链接。
 </li>
 </ul>
 <div class="mermaid-wrap"><pre class="mermaid">flowchart TD
-    A[&quot;Root 权限检查&quot;] --&gt; B[&quot;补装基础依赖&quot;]
-    B --&gt; C[&quot;输入域名、端口与证书路径&quot;]
-    C --&gt; D[&quot;生成随机连接密码&quot;]
-    D --&gt; E[&quot;安装 Hysteria 2 核心&quot;]
-    E --&gt; F[&quot;托管证书并设置权限&quot;]
-    F --&gt; G[&quot;写入每日证书同步任务&quot;]
-    G --&gt; H[&quot;生成 config.yaml&quot;]
-    H --&gt; I[&quot;适配并放行防火墙 UDP 端口&quot;]
+    A[&quot;Root 与交互终端检查&quot;] --&gt; B[&quot;补齐基础依赖&quot;]
+    B --&gt; C[&quot;输入域名、主端口与证书路径&quot;]
+    C --&gt; D[&quot;配置 Salamander 混淆与端口跳跃&quot;]
+    D --&gt; E[&quot;生成随机主连接密码&quot;]
+    E --&gt; F[&quot;安装 Hysteria 2 核心&quot;]
+    F --&gt; G[&quot;托管证书并写入每日同步任务&quot;]
+    G --&gt; H[&quot;生成 config.yaml（含可选 obfs）&quot;]
+    H --&gt; I[&quot;配置防火墙与端口跳跃持久化&quot;]
     I --&gt; J[&quot;启动服务并设置开机自启&quot;]
-    J --&gt; K[&quot;输出 IPv4 / IPv6 节点链接&quot;]</pre></div>
+    J --&gt; K[&quot;多源检测公网 IPv4 / IPv6&quot;]
+    K --&gt; L[&quot;输出带 sni / mport / obfs 参数的节点链接&quot;]</pre></div>
 <h2 id="二-运行前准备">二、运行前准备</h2>
 <p>在运行脚本前，建议先确认服务器满足以下条件：</p>
 <ol>
@@ -411,7 +420,9 @@
 </li>
 <li>已持有有效的 SSL 证书公钥与私钥文件；
 </li>
-<li>云厂商安全组或宝塔面板已放行目标 UDP 端口；
+<li>云厂商安全组或宝塔面板已放行目标 UDP 主端口；
+</li>
+<li>如果启用端口跳跃，需要同时放行跳跃范围对应的 UDP 端口段，默认范围是 <code>20000-50000</code>；
 </li>
 <li>如果使用宝塔面板申请证书，默认路径通常为：
 
@@ -429,7 +440,7 @@
     <span>Important</span>
   </div>
   <div class="callout-body">
-    <p>Hysteria 2 使用 UDP 传输，而不是 TCP。请同时检查系统防火墙、宝塔面板防火墙和云服务器安全组，确保目标 UDP 端口已经放行。</p>
+    <p>Hysteria 2 使用 UDP 传输，而不是 TCP。启用端口跳跃后，需要同时放行主监听端口和跳跃端口段。若云厂商安全组不支持一次性开放过大端口范围，建议缩小跳跃范围，或在交互提示中选择关闭端口跳跃。</p>
   </div>
 </div>
 <h2 id="三-安装与脚本下载">三、安装与脚本下载</h2>
@@ -467,11 +478,11 @@ chmod +x hy2_install.sh
 </li>
 <li><strong>执行安装</strong>：在服务器终端内粘贴命令并按回车运行。
 </li>
-<li><strong>跟随提示操作</strong>：依次输入绑定域名、UDP 端口、SSL 公钥证书路径和私钥证书路径；连接密码会由脚本自动生成。
+<li><strong>跟随提示操作</strong>：依次输入绑定域名、主监听 UDP 端口、SSL 公钥路径、SSL 私钥路径，并按需选择是否开启 Salamander 流量混淆与 UDP 端口跳跃。
 </li>
-<li><strong>保存节点信息</strong>：安装完成后，终端会输出 IP 直连与域名直连两种 <code>hy2://</code> 节点链接，请妥善复制并保存。
+<li><strong>保存节点信息</strong>：安装完成后，终端会输出主连接密码、混淆密码（如开启）、端口跳跃范围（如开启）以及 IP 直连与域名直连两种 <code>hy2://</code> 节点链接，请妥善复制并保存。
 </li>
-<li><strong>检查运行状态</strong>：根据文末的验证命令检查 <code>hysteria-server.service</code>、UDP 端口监听和防火墙规则。
+<li><strong>检查运行状态</strong>：根据文末的验证命令检查 <code>hysteria-server.service</code>、端口跳跃守护服务、UDP 端口监听和防火墙规则。
 </li>
 </ol>
 <h2 id="五-交互式配置说明">五、交互式配置说明</h2>
@@ -492,9 +503,9 @@ chmod +x hy2_install.sh
       <td style="text-align: left">例如 <code>example.com</code>，也可以直接输入 <code>https://example.com/path</code>，脚本会自动提取纯域名用于 SNI</td>
     </tr>
     <tr>
-      <td style="text-align: left">Hysteria 2 监听端口</td>
+      <td style="text-align: left">Hysteria 2 主监听端口</td>
       <td style="text-align: left"><code>443</code></td>
-      <td style="text-align: left">使用 UDP 端口；脚本会调用 <code>ss -ulnp</code> 检查是否已被占用</td>
+      <td style="text-align: left">使用 UDP 端口；脚本会校验是否为 <code>1-65535</code> 范围内的数字，并检查端口占用</td>
     </tr>
     <tr>
       <td style="text-align: left">SSL 公钥证书路径</td>
@@ -507,7 +518,17 @@ chmod +x hy2_install.sh
       <td style="text-align: left">必须指向真实存在的 <code>privkey.pem</code> 文件</td>
     </tr>
     <tr>
-      <td style="text-align: left">连接密码</td>
+      <td style="text-align: left">Salamander 流量混淆</td>
+      <td style="text-align: left">开启（默认 <code>Y</code>）</td>
+      <td style="text-align: left">选择 <code>Y</code> 后可以输入自定义混淆密码；直接回车会自动生成 16～24 位随机密码；选择 <code>n</code> 则不启用</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">UDP 端口跳跃</td>
+      <td style="text-align: left">开启（默认 <code>Y</code>）</td>
+      <td style="text-align: left">默认范围 <code>20000-50000</code>；格式必须为 <code>起始端口-结束端口</code>，端口在 <code>1024-65535</code> 之间且起始端口小于结束端口</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">主连接密码</td>
       <td style="text-align: left">自动生成</td>
       <td style="text-align: left">脚本会生成 16～24 位随机字母数字密码</td>
     </tr>
@@ -526,7 +547,7 @@ chmod +x hy2_install.sh
 <p>这样既能让证书域名与 SNI 保持一致，也不影响伪装代理站点使用完整 URL。</p>
 <h2 id="六-安装流程逐项拆解">六、安装流程逐项拆解</h2>
 <h3 id="1-依赖补装与服务检查">1. 依赖补装与服务检查</h3>
-<p>脚本会检查 <code>curl</code>、<code>openssl</code>、<code>ss</code> 与 <code>crontab</code>，并根据系统包管理器自动补齐：</p>
+<p>脚本会检查 <code>curl</code>、<code>openssl</code>、<code>ss</code>、<code>iptables</code> 与 <code>crontab</code>，并根据系统包管理器自动补齐：</p>
 <ul>
 <li>Debian / Ubuntu 使用 <code>apt-get</code>；
 </li>
@@ -551,11 +572,11 @@ chmod 600 /etc/hysteria/cert/privkey.pem</code></pre>
 <h3 id="4-每日证书自动同步">4. 每日证书自动同步</h3>
 <p>宝塔面板或 Certbot 续签证书时，通常会覆盖原路径文件，而 Hysteria 2 实际读取的是 <code>/etc/hysteria/cert/</code> 下的副本。为避免续签后证书不同步，脚本会创建每天 <code>03:15</code> 执行的 cron 任务：</p>
 <pre><code class="language-text">15 3 * * * 复制源证书到 /etc/hysteria/cert/ -&gt; 修正权限与 SELinux -&gt; 重启 hysteria-server</code></pre>
-<p>写入前，脚本会删除 crontab 中已有的 <code>/etc/hysteria/cert/fullchain.pem</code> 相关旧记录，避免重复任务不断累积。</p>
+<p>写入前，脚本会删除 crontab 中已有的 <code>/etc/hysteria/cert/fullchain.pem</code> 相关旧记录，并清理空行，避免重复任务不断累积。</p>
 <p>可以使用以下命令确认任务是否存在：</p>
 <pre><code class="language-bash">crontab -l | grep '/etc/hysteria/cert/fullchain.pem'</code></pre>
 <h3 id="5-生成-hysteria-2-配置文件">5. 生成 Hysteria 2 配置文件</h3>
-<p>脚本会写入 <code>/etc/hysteria/config.yaml</code>，核心结构如下：</p>
+<p>脚本会写入 <code>/etc/hysteria/config.yaml</code>。基础配置与可选的 Salamander 混淆配置合在一起后，结构如下：</p>
 <pre><code class="language-yaml">listen: :443
 
 tls:
@@ -564,7 +585,12 @@ tls:
 
 auth:
   type: password
-  password: &lt;脚本生成的随机连接密码&gt;
+  password: &lt;脚本生成的随机主连接密码&gt;
+
+obfs:
+  type: salamander
+  salamander:
+    password: &lt;自定义或自动生成的混淆密码&gt;
 
 masquerade:
   type: proxy
@@ -573,19 +599,21 @@ masquerade:
     rewriteHost: true</code></pre>
 <p>其中：</p>
 <ul>
-<li><code>listen</code> 控制 UDP 监听端口；
+<li><code>listen</code> 控制主监听 UDP 端口；
 </li>
 <li><code>tls</code> 指向托管后的证书副本；
 </li>
 <li><code>auth</code> 使用随机密码认证；
+</li>
+<li><code>obfs</code> 仅在开启 Salamander 流量混淆时写入；
 </li>
 <li><code>masquerade</code> 将未认证请求伪装为反向代理访问目标网站；
 </li>
 <li><code>rewriteHost: true</code> 会重写 Host 请求头，提升站点伪装兼容性。
 </li>
 </ul>
-<h3 id="6-自动放行防火墙">6. 自动放行防火墙</h3>
-<p>脚本会根据系统当前状态选择不同策略：</p>
+<h3 id="6-自动配置防火墙与端口跳跃持久化">6. 自动配置防火墙与端口跳跃持久化</h3>
+<p>脚本会根据系统当前防火墙环境选择不同策略，并同步处理端口跳跃范围：</p>
 <div class="table-container">
 <table class="markdown-table">
   <thead>
@@ -597,15 +625,15 @@ masquerade:
   <tbody>
     <tr>
       <td style="text-align: left">UFW 已启用</td>
-      <td style="text-align: left">执行 <code>ufw allow &lt;端口&gt;/udp</code></td>
+      <td style="text-align: left">放行主端口/udp 以及跳跃范围 <code>起始端口:结束端口/udp</code></td>
     </tr>
     <tr>
       <td style="text-align: left">Firewalld 已启用</td>
-      <td style="text-align: left">永久添加 UDP 端口并 <code>firewall-cmd --reload</code></td>
+      <td style="text-align: left">永久放行主端口和跳跃端口段，并添加 UDP forward-port 将跳跃范围转发到主端口，最后执行 <code>firewall-cmd --reload</code></td>
     </tr>
     <tr>
       <td style="text-align: left">iptables 存在拦截规则</td>
-      <td style="text-align: left">为 IPv4 / IPv6 插入 UDP ACCEPT 规则，并尝试使用 <code>netfilter-persistent</code>、<code>/etc/iptables</code> 或 <code>/etc/sysconfig</code> 持久化</td>
+      <td style="text-align: left">为 IPv4 / IPv6 放行主端口和跳跃范围的 UDP 流量</td>
     </tr>
     <tr>
       <td style="text-align: left">未检测到活跃防火墙</td>
@@ -615,31 +643,56 @@ masquerade:
 </table>
 </div>
 
+<p>对于非 Firewalld 环境，只要开启了端口跳跃，脚本还会创建两个持久化组件：</p>
+<pre><code class="language-text">/etc/hysteria/port-hopping.sh
+/etc/systemd/system/hy2-port-hopping.service</code></pre>
+<p>该脚本会通过 <code>iptables -t nat -A PREROUTING ... -j REDIRECT --to-ports &lt;主端口&gt;</code> 将进入跳跃范围的 UDP 流量重定向到 Hysteria 2 主监听端口，并在存在 <code>ip6tables</code> 时同步配置 IPv6 规则。<code>hy2-port-hopping.service</code> 会设置为开机自动启用，确保服务器重启后 NAT 规则仍然生效。</p>
+<p>每次重新运行脚本时，脚本都会先按 <code>hy2_port_hopping</code> 注释清理旧的 IPv4 / IPv6 NAT 规则；如果之前开启过端口跳跃、但本次选择关闭，则会自动禁用并删除旧的 <code>hy2-port-hopping.service</code> 与 <code>/etc/hysteria/port-hopping.sh</code>。</p>
+<div class="callout callout-note">
+  <div class="callout-title">
+    <svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor"><path d="M0 8a8 8 0 1 1 16 0A8 8 0 0 1 0 8Zm8-6.5a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13ZM6.5 7.75A.75.75 0 0 1 7.25 7h1a.75.75 0 0 1 .75.75v2.75h.25a.75.75 0 0 1 0 1.5h-2a.75.75 0 0 1 0-1.5h.25v-2h-.25a.75.75 0 0 1-.75-.75ZM8 6a1 1 0 1 1 0-2 1 1 0 0 1 0 2Z"/></svg>
+    <span>Note</span>
+  </div>
+  <div class="callout-body">
+    <p>Firewalld 模式下，脚本会先清理现有的 UDP forward-port 规则，再写入 Hysteria 2 的端口跳跃转发规则。如果服务器上还有其他 UDP forward-port 规则，建议在运行前先备份 <code>firewall-cmd --permanent --list-forward-ports</code> 的结果。</p>
+  </div>
+</div>
 <div class="callout callout-tip">
   <div class="callout-title">
     <svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor"><path d="M8 1.5c-2.363 0-4 1.69-4 3.75 0 .984.424 1.625.984 2.304l.214.253c.223.264.47.556.673.848.284.411.537.896.621 1.49a.75.75 0 0 1-1.484.211c-.04-.282-.163-.547-.37-.847a8.456 8.456 0 0 0-.542-.68c-.629-.757-1.346-1.62-1.346-3.08A5.25 5.25 0 0 1 8 0a5.25 5.25 0 0 1 5.25 5.25c0 1.46-.717 2.323-1.346 3.08a8.456 8.456 0 0 0-.542.68c-.207.3-.33.565-.37.847a.75.75 0 0 1-1.485-.212c.084-.593.337-1.078.621-1.489.203-.292.45-.584.673-.848.075-.088.147-.173.213-.253.561-.679.985-1.32.985-2.304 0-2.06-1.637-3.75-4-3.75ZM5.75 12h4.5a.75.75 0 0 1 0 1.5h-4.5a.75.75 0 0 1 0-1.5Zm1 3h2.5a.75.75 0 0 1 0 1.5h-2.5a.75.75 0 0 1 0-1.5Z"/></svg>
     <span>Tip</span>
   </div>
   <div class="callout-body">
-    <p>即使脚本已经自动放行本机防火墙，云服务器安全组仍然是独立的一层。购买 VPS 后请务必在云控制台放行相同的 UDP 端口。</p>
+    <p>即使脚本已经自动放行本机防火墙，云服务器安全组仍然是独立的一层。开启端口跳跃后，请务必在云控制台和宝塔面板同时放行主 UDP 端口及跳跃端口段。</p>
   </div>
 </div>
-<h3 id="7-启动服务并生成节点链接">7. 启动服务并生成节点链接</h3>
+<h3 id="7-启动服务-检测公网-ip-与生成链接">7. 启动服务、检测公网 IP 与生成链接</h3>
 <p>最后，脚本会启用并重启 <code>hysteria-server.service</code>，等待两秒后检查服务是否处于 <code>active</code> 状态。</p>
-<p>如果启动成功，脚本会优先通过 <code>ifconfig.me</code> / <code>ip.sb</code> 获取公网 IPv4；如果服务器只有 IPv6，则会自动获取 IPv6 并在链接中加上方括号。随后输出两种客户端链接：</p>
-<pre><code class="language-text">IP 直连（推荐）：
-hy2://&lt;password&gt;@&lt;server-ip&gt;:&lt;port&gt;/?sni=&lt;domain&gt;#Hy2_Node_&lt;domain&gt;
-
-域名直连：
-hy2://&lt;password&gt;@&lt;domain&gt;:&lt;port&gt;/?sni=&lt;domain&gt;#Hy2_Domain_&lt;domain&gt;</code></pre>
+<p>如果启动成功，脚本会轮询多个公网 IP 接口并校验返回格式：</p>
+<ul>
+<li>IPv4 优先尝试：<code>api.ipify.org</code>、<code>icanhazip.com</code>、<code>ifconfig.me</code>、<code>ip.sb</code>；
+</li>
+<li>IPv6 回退尝试：<code>api6.ipify.org</code>、<code>icanhazip.com</code>、<code>ifconfig.me</code>、<code>ip.sb</code>；
+</li>
+<li>IPv4 使用正则校验，IPv6 会检查冒号与十六进制字符，并在链接中加上方括号；
+</li>
+<li>如果所有接口均不可用，则输出“你的服务器 IP”作为占位符。
+</li>
+</ul>
+<p>节点链接中的可选参数会根据配置自动拼接：</p>
+<pre><code class="language-text">sni=&lt;domain&gt;
+mport=&lt;起始端口&gt;-&lt;结束端口&gt;              # 仅在开启端口跳跃时添加
+obfs=salamander&amp;obfs-password=&lt;混淆密码&gt;  # 仅在开启 Salamander 时添加</code></pre>
+<p>如果开启了端口跳跃，脚本还会在安装完成后额外提示：宝塔面板环境需要在「安全」中放行主端口与跳跃范围，云厂商安全组同样需要放行对应的 UDP 主端口与端口段。</p>
 <h2 id="七-两种节点链接怎么选">七、两种节点链接怎么选</h2>
 <h3 id="ip-直连链接-推荐">IP 直连链接（推荐）</h3>
-<p>格式：</p>
-<pre><code class="language-text">hy2://&lt;password&gt;@&lt;server-ip&gt;:&lt;port&gt;/?sni=&lt;domain&gt;#Hy2_Node_&lt;domain&gt;</code></pre>
+<p>完整格式示例：</p>
+<pre><code class="language-text">hy2://&lt;主连接密码&gt;@&lt;server-ip&gt;:&lt;主端口&gt;/?sni=&lt;domain&gt;&amp;mport=&lt;起始端口&gt;-&lt;结束端口&gt;&amp;obfs=salamander&amp;obfs-password=&lt;混淆密码&gt;#Hy2_Node_&lt;domain&gt;</code></pre>
+<p>如果未开启端口跳跃或 Salamander，对应的 <code>mport</code>、<code>obfs</code>、<code>obfs-password</code> 参数会自动省略。</p>
 <p>即使域名开启了 Cloudflare 小黄云代理，也可以使用 IP 直连方式，因为链接中仍然通过 <code>sni=&lt;domain&gt;</code> 完成证书校验与域名匹配，同时绕开了 CDN 对 UDP 流量的限制。</p>
 <h3 id="域名直连链接">域名直连链接</h3>
-<p>格式：</p>
-<pre><code class="language-text">hy2://&lt;password&gt;@&lt;domain&gt;:&lt;port&gt;/?sni=&lt;domain&gt;#Hy2_Domain_&lt;domain&gt;</code></pre>
+<p>完整格式示例：</p>
+<pre><code class="language-text">hy2://&lt;主连接密码&gt;@&lt;domain&gt;:&lt;主端口&gt;/?sni=&lt;domain&gt;&amp;mport=&lt;起始端口&gt;-&lt;结束端口&gt;&amp;obfs=salamander&amp;obfs-password=&lt;混淆密码&gt;#Hy2_Domain_&lt;domain&gt;</code></pre>
 <p>域名直连要求域名解析直接指向服务器 IP。如果域名开启了 Cloudflare 橙色云朵代理，UDP 流量通常无法按预期到达源站，此时应使用 IP 直连链接，或将域名切换为 DNS Only 灰云模式。</p>
 <div class="callout callout-note">
   <div class="callout-title">
@@ -647,29 +700,40 @@ hy2://&lt;password&gt;@&lt;domain&gt;:&lt;port&gt;/?sni=&lt;domain&gt;#Hy2_Domai
     <span>Note</span>
   </div>
   <div class="callout-body">
-    <p>脚本输出的连接密码和 <code>hy2://</code> 链接等同于客户端凭据，请勿公开截图、提交到代码仓库或发送给无关人员。</p>
+    <p>脚本输出的主连接密码、混淆密码和 <code>hy2://</code> 链接等同于客户端凭据，请勿公开截图、提交到代码仓库或发送给无关人员。</p>
   </div>
 </div>
 <h2 id="八-安装后验证与常见排障">八、安装后验证与常见排障</h2>
-<h3 id="1-检查服务状态">1. 检查服务状态</h3>
+<h3 id="1-检查-hysteria-2-服务">1. 检查 Hysteria 2 服务</h3>
 <pre><code class="language-bash">systemctl status hysteria-server.service --no-pager</code></pre>
 <p>正常状态应显示 <code>active (running)</code>。</p>
-<h3 id="2-查看最近日志">2. 查看最近日志</h3>
+<h3 id="2-检查端口跳跃守护服务">2. 检查端口跳跃守护服务</h3>
+<p>如果开启了端口跳跃，可以检查 NAT 跳转规则与 systemd 服务：</p>
+<pre><code class="language-bash">systemctl status hy2-port-hopping.service --no-pager
+
+# 非 Firewalld 环境
+iptables -t nat -S PREROUTING | grep hy2_port_hopping
+ip6tables -t nat -S PREROUTING | grep hy2_port_hopping
+
+# Firewalld 环境
+firewall-cmd --list-forward-ports</code></pre>
+<h3 id="3-查看最近日志">3. 查看最近日志</h3>
 <pre><code class="language-bash">journalctl -u hysteria-server.service -n 50 --no-pager</code></pre>
 <p>如果服务启动失败，优先查看日志中的证书路径、权限、端口占用和 YAML 配置错误。</p>
-<h3 id="3-检查-udp-端口监听">3. 检查 UDP 端口监听</h3>
+<h3 id="4-检查-udp-端口监听">4. 检查 UDP 端口监听</h3>
 <pre><code class="language-bash">ss -ulnp | grep ':443 '</code></pre>
-<p>如果使用了自定义端口，将 <code>443</code> 替换为实际端口。</p>
-<h3 id="4-检查防火墙规则">4. 检查防火墙规则</h3>
+<p>如果使用了自定义主端口，将 <code>443</code> 替换为实际端口。</p>
+<h3 id="5-检查防火墙规则">5. 检查防火墙规则</h3>
 <pre><code class="language-bash"># UFW
 ufw status verbose
 
 # Firewalld
 firewall-cmd --list-ports
+firewall-cmd --list-forward-ports
 
 # iptables
 iptables -L INPUT -n --line-numbers</code></pre>
-<h3 id="5-常见问题对照">5. 常见问题对照</h3>
+<h3 id="6-常见问题对照">6. 常见问题对照</h3>
 <div class="table-container">
 <table class="markdown-table">
   <thead>
@@ -687,13 +751,28 @@ iptables -L INPUT -n --line-numbers</code></pre>
     </tr>
     <tr>
       <td style="text-align: left">客户端无法连接</td>
-      <td style="text-align: left">云安全组或面板未放行 UDP 端口</td>
+      <td style="text-align: left">云安全组、宝塔面板或本地防火墙未放行 UDP 端口</td>
       <td style="text-align: left">同时检查安全组、宝塔防火墙、UFW / Firewalld / iptables</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">开启端口跳跃后连接超时</td>
+      <td style="text-align: left">云安全组或宝塔面板未放行跳跃端口段，或 NAT 规则未生效</td>
+      <td style="text-align: left">检查 <code>hy2-port-hopping.service</code>、NAT 规则与安全组；必要时缩小范围或关闭端口跳跃</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">开启混淆后客户端连接失败</td>
+      <td style="text-align: left">客户端未使用带 <code>obfs</code> 参数的链接，或混淆密码不一致</td>
+      <td style="text-align: left">直接导入脚本输出的完整链接，或手动填写相同的 <code>salamander</code> 密码</td>
     </tr>
     <tr>
       <td style="text-align: left">443 端口冲突</td>
       <td style="text-align: left">Nginx 开启了 HTTP/3 并占用 UDP 443</td>
-      <td style="text-align: left">更换 Hysteria 2 端口，或关闭 Nginx HTTP/3</td>
+      <td style="text-align: left">更换 Hysteria 2 主端口，或关闭 Nginx HTTP/3</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">端口输入反复报错</td>
+      <td style="text-align: left">主端口不在 <code>1-65535</code>，或跳跃范围不满足 <code>1024-65535</code> 且起始端口小于结束端口</td>
+      <td style="text-align: left">根据终端提示重新输入合法端口或范围</td>
     </tr>
     <tr>
       <td style="text-align: left">域名链接不可用</td>
@@ -702,12 +781,12 @@ iptables -L INPUT -n --line-numbers</code></pre>
     </tr>
     <tr>
       <td style="text-align: left">续签后证书过期</td>
-      <td style="text-align: left">源证书路径与控制任务不一致</td>
+      <td style="text-align: left">源证书路径与 cron 任务路径不一致</td>
       <td style="text-align: left">检查 <code>crontab -l</code> 并确认证书实际续签路径</td>
     </tr>
     <tr>
       <td style="text-align: left">纯 IPv6 主机显示占位地址</td>
-      <td style="text-align: left">公网 IP 检测接口暂时不可用</td>
+      <td style="text-align: left">公网 IP 检测接口均不可用或返回格式校验失败</td>
       <td style="text-align: left">手动将节点链接中的服务器地址替换为实际 IPv6 地址并保留方括号</td>
     </tr>
   </tbody>
@@ -715,23 +794,23 @@ iptables -L INPUT -n --line-numbers</code></pre>
 </div>
 
 <h2 id="九-安全与合规提醒">九、安全与合规提醒</h2>
-<p>这套脚本会以 <code>root</code> 身份修改系统软件包、<code>/etc/hysteria/</code> 配置、cron 任务、防火墙规则以及 systemd 服务，因此请只在自有或已获授权的服务器上运行，并在执行前阅读脚本内容。</p>
+<p>这套脚本会以 <code>root</code> 身份修改系统软件包、<code>/etc/hysteria/</code> 配置、cron 任务、防火墙规则、iptables NAT 规则以及 systemd 服务，因此请只在自有或已获授权的服务器上运行，并在执行前阅读脚本内容。</p>
 <p>建议同时做好以下防护：</p>
 <ul>
-<li>妥善保存脚本生成的连接密码与节点链接；
+<li>妥善保存脚本生成的主连接密码、混淆密码与节点链接；
 </li>
 <li>不要将真实 <code>config.yaml</code>、私钥文件或节点链接提交到公开仓库；
 </li>
+<li>开启端口跳跃会增加对外暴露的 UDP 端口范围，建议按需缩小范围，并在不需要时关闭；
+</li>
 <li>定期更新系统和 Hysteria 2 核心；
 </li>
-<li>仅开放业务所需的 UDP 端口；
-</li>
-<li>遵守所在地区法律法规、云服务商条款以及单位网络管理规定。
+<li>仅开放业务所需的 UDP 端口，并遵守所在地区法律法规、云服务商条款以及单位网络管理规定。
 </li>
 </ul>
 <h2 id="十-总结">十、总结</h2>
-<p><code>hy2_install.sh</code> 将 Hysteria 2 部署中最容易遗漏的证书托管、权限设置、续签同步、防火墙适配和开机自启整合为一条可重复执行的流程。对于需要快速搭建测试环境或统一运维多台 Linux 服务器的场景，可以显著减少手工配置成本。</p>
-<p>下载脚本后，建议先使用“下载再检查”的方式浏览内容，再根据实际域名、证书路径和 UDP 端口执行安装。安装完成后，优先保存 IP 直连节点链接，并通过服务状态、日志与防火墙规则逐项确认部署结果。</p>
+<p>更新后的 <code>hy2_install.sh</code> 将 Hysteria 2 部署中的证书托管、权限设置、续签同步、Salamander 流量混淆、UDP 端口跳跃、防火墙适配、NAT 规则持久化、旧规则清理与开机自启整合为一条可重复执行的流程。对于需要快速搭建测试环境或统一运维多台 Linux 服务器的场景，可以显著减少手工配置成本。</p>
+<p>下载脚本后，建议先使用分步方式浏览内容，再根据实际域名、证书路径、主端口和跳跃范围执行安装。安装完成后，优先保存 IP 直连节点链接，并通过服务状态、日志、NAT 规则与防火墙规则逐项确认部署结果。</p>
             </div>
 
             <div class="post-block-footer" style="margin-top: 3.5rem; padding-top: 1.5rem; border-top: 1px dashed var(--border);">
@@ -792,10 +871,10 @@ iptables -L INPUT -n --line-numbers</code></pre>
               <a href="#5-生成-hysteria-2-配置文件" class="toc-link" title="5. 生成 Hysteria 2 配置文件">5. 生成 Hysteria 2 配置文件</a>
             </li>
             <li>
-              <a href="#6-自动放行防火墙" class="toc-link" title="6. 自动放行防火墙">6. 自动放行防火墙</a>
+              <a href="#6-自动配置防火墙与端口跳跃持久化" class="toc-link" title="6. 自动配置防火墙与端口跳跃持久化">6. 自动配置防火墙与端口跳跃持久化</a>
             </li>
             <li>
-              <a href="#7-启动服务并生成节点链接" class="toc-link" title="7. 启动服务并生成节点链接">7. 启动服务并生成节点链接</a>
+              <a href="#7-启动服务-检测公网-ip-与生成链接" class="toc-link" title="7. 启动服务、检测公网 IP 与生成链接">7. 启动服务、检测公网 IP 与生成链接</a>
             </li>
             <li>
               <a href="#七-两种节点链接怎么选" class="toc-link" title="七、两种节点链接怎么选">七、两种节点链接怎么选</a>
@@ -810,19 +889,22 @@ iptables -L INPUT -n --line-numbers</code></pre>
               <a href="#八-安装后验证与常见排障" class="toc-link" title="八、安装后验证与常见排障">八、安装后验证与常见排障</a>
             </li>
             <li>
-              <a href="#1-检查服务状态" class="toc-link" title="1. 检查服务状态">1. 检查服务状态</a>
+              <a href="#1-检查-hysteria-2-服务" class="toc-link" title="1. 检查 Hysteria 2 服务">1. 检查 Hysteria 2 服务</a>
             </li>
             <li>
-              <a href="#2-查看最近日志" class="toc-link" title="2. 查看最近日志">2. 查看最近日志</a>
+              <a href="#2-检查端口跳跃守护服务" class="toc-link" title="2. 检查端口跳跃守护服务">2. 检查端口跳跃守护服务</a>
             </li>
             <li>
-              <a href="#3-检查-udp-端口监听" class="toc-link" title="3. 检查 UDP 端口监听">3. 检查 UDP 端口监听</a>
+              <a href="#3-查看最近日志" class="toc-link" title="3. 查看最近日志">3. 查看最近日志</a>
             </li>
             <li>
-              <a href="#4-检查防火墙规则" class="toc-link" title="4. 检查防火墙规则">4. 检查防火墙规则</a>
+              <a href="#4-检查-udp-端口监听" class="toc-link" title="4. 检查 UDP 端口监听">4. 检查 UDP 端口监听</a>
             </li>
             <li>
-              <a href="#5-常见问题对照" class="toc-link" title="5. 常见问题对照">5. 常见问题对照</a>
+              <a href="#5-检查防火墙规则" class="toc-link" title="5. 检查防火墙规则">5. 检查防火墙规则</a>
+            </li>
+            <li>
+              <a href="#6-常见问题对照" class="toc-link" title="6. 常见问题对照">6. 常见问题对照</a>
             </li>
             <li>
               <a href="#九-安全与合规提醒" class="toc-link" title="九、安全与合规提醒">九、安全与合规提醒</a>

@@ -5,7 +5,7 @@
     <link>https://vmrey.github.io/</link>
     <description>构建工具，写干净的代码</description>
     <language>zh-CN</language>
-    <lastBuildDate>Wed, 23 Dec 2026 02:32:04 GMT</lastBuildDate>
+    <lastBuildDate>Wed, 23 Dec 2026 03:47:39 GMT</lastBuildDate>
     <atom:link href="https://vmrey.github.io/feed.xml" rel="self" type="application/rss+xml"/>
     <item>
       <title>Hysteria 2 全平台一键安装脚本：证书托管、防火墙放行与节点链接生成</title>
@@ -13,7 +13,7 @@
       <guid isPermaLink="true">https://vmrey.github.io/posts/hy2-install-6148.html</guid>
       <pubDate>Wed, 23 Dec 2026 00:00:00 GMT</pubDate>
       <category>Linux 与服务端</category>
-      <description>基于 Bash 的 Hysteria 2 一键部署脚本，自动补齐依赖、托管 SSL 证书、生成 config.yaml、放行 UDP 端口、配置开机自启，并输出 IPv4/IPv6 节点链接。</description>
+      <description>基于 Bash 的 Hysteria 2 终极稳定兼容版一键部署脚本，支持 Salamander 流量混淆、UDP 端口跳跃、证书托管、config.yaml 自动生成、防火墙持久化、开机自启与 IPv4/IPv6 节点链接输出。</description>
     </item>
     <item>
       <title>WPS 国际版免登录离线使用：Office 配置工具离线特殊兼容设置指南</title>
