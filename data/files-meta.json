@@ -62,5 +62,10 @@
   "curveCharts.rar": {
     "desc": "平滑贝塞尔曲线与数据可视化图表组件资源包",
     "category": "压缩资源包"
+  },
+  "hy2_install.sh": {
+    "desc": "Hysteria 2 全平台一键安装与证书托管脚本（自动配置伪装、防火墙、自启与节点链接）",
+    "category": "Shell 脚本",
+    "badgeColor": "#a855f7"
   }
 }

@@ -5,8 +5,16 @@
     <link>https://vmrey.github.io/</link>
     <description>构建工具，写干净的代码</description>
     <language>zh-CN</language>
-    <lastBuildDate>Thu, 17 Dec 2026 03:31:20 GMT</lastBuildDate>
+    <lastBuildDate>Wed, 23 Dec 2026 02:32:04 GMT</lastBuildDate>
     <atom:link href="https://vmrey.github.io/feed.xml" rel="self" type="application/rss+xml"/>
+    <item>
+      <title>Hysteria 2 全平台一键安装脚本：证书托管、防火墙放行与节点链接生成</title>
+      <link>https://vmrey.github.io/posts/hy2-install-6148.html</link>
+      <guid isPermaLink="true">https://vmrey.github.io/posts/hy2-install-6148.html</guid>
+      <pubDate>Wed, 23 Dec 2026 00:00:00 GMT</pubDate>
+      <category>Linux 与服务端</category>
+      <description>基于 Bash 的 Hysteria 2 一键部署脚本，自动补齐依赖、托管 SSL 证书、生成 config.yaml、放行 UDP 端口、配置开机自启，并输出 IPv4/IPv6 节点链接。</description>
+    </item>
     <item>
       <title>WPS 国际版免登录离线使用：Office 配置工具离线特殊兼容设置指南</title>
       <link>https://vmrey.github.io/posts/wps-offline-2f0d.html</link>
@@ -238,14 +246,6 @@
       <pubDate>Mon, 25 May 2026 00:00:00 GMT</pubDate>
       <category>Linux与服务端</category>
       <description>详解轻量级 HTTP 负载压测工具 Siege：并发连接模拟、吞吐量 QPS 评估、响应延迟分析与测试报告解读。</description>
-    </item>
-    <item>
-      <title>若依管理系统导航报错 reading &apos;nextSibling&apos; 根因分析与解决方案</title>
-      <link>https://vmrey.github.io/posts/ruoyi-nav-fix-3171.html</link>
-      <guid isPermaLink="true">https://vmrey.github.io/posts/ruoyi-nav-fix-3171.html</guid>
-      <pubDate>Wed, 20 May 2026 00:00:00 GMT</pubDate>
-      <category>前端开发</category>
-      <description>剖析 Vue-Router 与 Element-UI 侧边栏菜单在动态路由加载时 nextSibling 为空的偶发报错原因与补丁方案。</description>
     </item>
   </channel>
 </rss>

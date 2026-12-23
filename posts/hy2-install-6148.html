@@ -1,0 +1,882 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Hysteria 2 全平台一键安装脚本：证书托管、防火墙放行与节点链接生成 - vmrey.github.io</title>
+  <meta name="description" content="基于 Bash 的 Hysteria 2 一键部署脚本，自动补齐依赖、托管 SSL 证书、生成 config.yaml、放行 UDP 端口、配置开机自启，并输出 IPv4/IPv6 节点链接。">
+  <meta name="keywords" content="Linux, Hysteria2, Shell, 证书, 防火墙, 网络代理">
+  <meta name="author" content="vmrey">
+  <meta name="robots" content="index, follow">
+  <meta name="google-site-verification" content="Vi8ircfK8SuZNzZBrtU7av_aXeiUKrLDKgef-84unTM">
+  <link rel="canonical" href="https://vmrey.github.io/posts/hy2-install-6148.html">
+  <link rel="alternate" type="application/rss+xml" title="vmrey.github.io RSS 订阅源" href="https://vmrey.github.io/feed.xml">
+  <link rel="alternate" type="text/plain" title="LLMs.txt AI 知识索引" href="https://vmrey.github.io/llms.txt">
+  <link rel="icon" type="image/svg+xml" href="../favicon.svg">
+
+  <!-- Open Graph 社交卡片 (微信/QQ/Telegram/GitHub) -->
+  <meta property="og:site_name" content="vmrey's Blog">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Hysteria 2 全平台一键安装脚本：证书托管、防火墙放行与节点链接生成 - vmrey.github.io">
+  <meta property="og:description" content="基于 Bash 的 Hysteria 2 一键部署脚本，自动补齐依赖、托管 SSL 证书、生成 config.yaml、放行 UDP 端口、配置开机自启，并输出 IPv4/IPv6 节点链接。">
+  <meta property="og:url" content="https://vmrey.github.io/posts/hy2-install-6148.html">
+  <meta property="og:image" content="https://vmrey.github.io/favicon.svg">
+
+  <!-- Twitter / X 社交卡片 -->
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Hysteria 2 全平台一键安装脚本：证书托管、防火墙放行与节点链接生成 - vmrey.github.io">
+  <meta name="twitter:description" content="基于 Bash 的 Hysteria 2 一键部署脚本，自动补齐依赖、托管 SSL 证书、生成 config.yaml、放行 UDP 端口、配置开机自启，并输出 IPv4/IPv6 节点链接。">
+  <meta name="twitter:image" content="https://vmrey.github.io/favicon.svg">
+
+  <!-- 页面绘制前同步初始化深浅色主题，彻底杜绝首屏白屏闪烁 (Anti-FOUC) -->
+  <script>
+    (function() {
+      try {
+        var t = localStorage.getItem('theme');
+        if (!t) {
+          var isDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+          t = isDark ? 'dark' : 'light';
+        }
+        document.documentElement.setAttribute('data-theme', t);
+      } catch(e) {}
+    })();
+  </script>
+  
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    "headline": "Hysteria 2 全平台一键安装脚本：证书托管、防火墙放行与节点链接生成",
+    "description": "基于 Bash 的 Hysteria 2 一键部署脚本，自动补齐依赖、托管 SSL 证书、生成 config.yaml、放行 UDP 端口、配置开机自启，并输出 IPv4/IPv6 节点链接。",
+    "datePublished": "2026-12-23",
+    "dateModified": "2026-12-23",
+    "author": {
+      "@type": "Person",
+      "name": "vmrey",
+      "url": "https://vmrey.github.io/about.html"
+    },
+    "publisher": {
+      "@type": "Organization",
+      "name": "vmrey.github.io",
+      "logo": {
+        "@type": "ImageObject",
+        "url": "https://vmrey.github.io/favicon.svg"
+      }
+    },
+    "mainEntityOfPage": {
+      "@type": "WebPage",
+      "@id": "https://vmrey.github.io/posts/hy2-install-6148.html"
+    },
+    "keywords": "Linux, Hysteria2, Shell, 证书, 防火墙, 网络代理",
+    "articleSection": "Linux 与服务端"
+  }
+  </script>
+  <link rel="stylesheet" href="../css/style.css?v=20261217b">
+  <link rel="stylesheet" href="../css/prism.css?v=20261217b">
+</head>
+<body>
+
+  <!-- 移动端顶部标题导航条 -->
+  <div class="mobile-header">
+    <div class="mobile-title-wrap">
+      <svg class="mobile-book-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+        <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+        <line x1="9" y1="7" x2="15" y2="7"></line>
+        <line x1="9" y1="11" x2="13" y2="11"></line>
+      </svg>
+      <div class="mobile-title">vmrey.github.io</div>
+    </div>
+    <button id="menu-toggle-btn" class="menu-toggle-btn" aria-label="切换侧边栏菜单">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="3" y1="12" x2="21" y2="12"></line>
+        <line x1="3" y1="6" x2="21" y2="6"></line>
+        <line x1="3" y1="18" x2="21" y2="18"></line>
+      </svg>
+    </button>
+  </div>
+
+  <div id="sidebar-overlay" class="sidebar-overlay"></div>
+
+  <div class="app-layout">
+    
+    <!-- 左侧常驻导航 -->
+    <aside class="app-sidebar" id="app-sidebar">
+      <!-- 顶部固定区域：Logo、标题与全局搜索 -->
+      <div class="sidebar-header-section">
+        <div class="sidebar-header-row">
+          <a href="../index.html" class="sidebar-brand">
+            <div class="sidebar-avatar" title="vmrey.github.io 博客">
+              <svg class="sidebar-avatar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+                <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+                <line x1="9" y1="7" x2="15" y2="7"></line>
+                <line x1="9" y1="11" x2="13" y2="11"></line>
+              </svg>
+            </div>
+            <div class="sidebar-info">
+              <div class="sidebar-name">vmrey.github.io</div>
+              <div class="sidebar-tagline">构建工具，写干净的代码</div>
+            </div>
+          </a>
+          <button type="button" id="sidebar-collapse-btn" class="sidebar-collapse-btn" title="折叠/展开侧边栏 (PC)" aria-label="折叠侧边栏">
+            <svg class="collapse-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="15 18 9 12 15 6"></polyline>
+            </svg>
+          </button>
+        </div>
+
+        <!-- 左侧全局搜索快捷入口 (支持 ⌘K) -->
+        <button class="sidebar-search-btn open-search-modal" type="button" title="全站深度全文搜索 (Cmd+K)">
+          <span class="search-btn-left">
+            <svg class="search-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <span class="search-btn-text">全文搜索...</span>
+          </span>
+          <kbd class="kbd-badge">⌘K</kbd>
+        </button>
+      </div>
+
+      <!-- 侧边栏菜单列表 -->
+      <div class="sidebar-nav-body">
+        <!-- 导航分组 1：分类专栏 (支持多层级子专栏) -->
+        <div class="sidebar-nav-group">
+          <div class="nav-group-title">文章专栏</div>
+          
+          <!-- 全部文章 -->
+          <a href="../index.html" class="sidebar-nav-item  category-filter-btn" data-tag="all" data-label="全部文章" title="全部文章">
+            <span class="nav-item-left">
+              <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
+              <span class="nav-item-text">全部文章</span>
+            </span>
+          </a>
+
+          <!-- 专栏：前端开发 -->
+          <div class="nav-item-tree">
+            <div class="tree-header-row">
+              <a href="../index.html?tag=%E5%89%8D%E7%AB%AF%E5%BC%80%E5%8F%91" class="sidebar-nav-item category-filter-btn" data-tag="前端开发" data-label="前端开发" title="前端开发">
+                <span class="nav-item-left">
+                  <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg>
+                  <span class="nav-item-text">前端开发</span>
+                </span>
+              </a>
+              <button type="button" class="subtree-toggle-btn" aria-label="展开或折叠前端开发子菜单" title="展开或折叠前端开发">
+                <svg class="chevron-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+              </button>
+            </div>
+            <div class="nav-subtree">
+              <a href="../index.html?tag=Vue" class="subtree-item category-filter-btn" data-tag="Vue" data-label="Vue 与组件" title="Vue 与组件">
+                <span class="subtree-item-left">
+                  <span class="subtree-item-dot"></span>
+                  <span class="subtree-item-name">Vue 与组件</span>
+                </span>
+              </a>
+              <a href="../index.html?tag=JavaScript" class="subtree-item category-filter-btn" data-tag="JavaScript" data-label="JS 与工具函数" title="JS 与工具函数">
+                <span class="subtree-item-left">
+                  <span class="subtree-item-dot"></span>
+                  <span class="subtree-item-name">JS 与工具函数</span>
+                </span>
+              </a>
+              <a href="../index.html?tag=%E5%BE%AE%E4%BF%A1%E5%B0%8F%E7%A8%8B%E5%BA%8F" class="subtree-item category-filter-btn" data-tag="微信小程序" data-label="微信小程序" title="微信小程序">
+                <span class="subtree-item-left">
+                  <span class="subtree-item-dot"></span>
+                  <span class="subtree-item-name">微信小程序</span>
+                </span>
+              </a>
+            </div>
+          </div>
+
+          <!-- 专栏：Linux 与服务端 -->
+          <div class="nav-item-tree">
+            <div class="tree-header-row">
+              <a href="../index.html?tag=Linux" class="sidebar-nav-item category-filter-btn" data-tag="Linux" data-label="Linux 与服务端" title="Linux 与服务端">
+                <span class="nav-item-left">
+                  <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="8" rx="2" ry="2"></rect><rect x="2" y="14" width="20" height="8" rx="2" ry="2"></rect><line x1="6" y1="6" x2="6.01" y2="6"></line><line x1="6" y1="18" x2="6.01" y2="18"></line></svg>
+                  <span class="nav-item-text">Linux 与服务端</span>
+                </span>
+              </a>
+              <button type="button" class="subtree-toggle-btn" aria-label="展开或折叠Linux 与服务端子菜单" title="展开或折叠Linux 与服务端">
+                <svg class="chevron-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+              </button>
+            </div>
+            <div class="nav-subtree">
+              <a href="../index.html?tag=Docker" class="subtree-item category-filter-btn" data-tag="Docker" data-label="Docker 与容器" title="Docker 与容器">
+                <span class="subtree-item-left">
+                  <span class="subtree-item-dot"></span>
+                  <span class="subtree-item-name">Docker 与容器</span>
+                </span>
+              </a>
+              <a href="../index.html?tag=Nginx" class="subtree-item category-filter-btn" data-tag="Nginx" data-label="网络与反代" title="网络与反代">
+                <span class="subtree-item-left">
+                  <span class="subtree-item-dot"></span>
+                  <span class="subtree-item-name">网络与反代</span>
+                </span>
+              </a>
+              <a href="../index.html?tag=%E5%8E%8B%E5%8A%9B%E6%B5%8B%E8%AF%95" class="subtree-item category-filter-btn" data-tag="压力测试" data-label="性能与压测" title="性能与压测">
+                <span class="subtree-item-left">
+                  <span class="subtree-item-dot"></span>
+                  <span class="subtree-item-name">性能与压测</span>
+                </span>
+              </a>
+            </div>
+          </div>
+
+          <!-- 专栏：效率工具与软件 -->
+          <div class="nav-item-tree">
+            <div class="tree-header-row">
+              <a href="../index.html?tag=%E6%95%88%E7%8E%87%E5%B7%A5%E5%85%B7" class="sidebar-nav-item category-filter-btn" data-tag="效率工具" data-label="效率工具与软件" title="效率工具与软件">
+                <span class="nav-item-left">
+                  <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"></path></svg>
+                  <span class="nav-item-text">效率工具与软件</span>
+                </span>
+              </a>
+              <button type="button" class="subtree-toggle-btn" aria-label="展开或折叠效率工具与软件子菜单" title="展开或折叠效率工具与软件">
+                <svg class="chevron-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+              </button>
+            </div>
+            <div class="nav-subtree">
+              <a href="../index.html?tag=Git" class="subtree-item category-filter-btn" data-tag="Git" data-label="Git 与 SVN" title="Git 与 SVN">
+                <span class="subtree-item-left">
+                  <span class="subtree-item-dot"></span>
+                  <span class="subtree-item-name">Git 与 SVN</span>
+                </span>
+              </a>
+              <a href="../index.html?tag=Claude" class="subtree-item category-filter-btn" data-tag="Claude" data-label="Claude 与 AI" title="Claude 与 AI">
+                <span class="subtree-item-left">
+                  <span class="subtree-item-dot"></span>
+                  <span class="subtree-item-name">Claude 与 AI</span>
+                </span>
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <div class="sidebar-nav-group">
+          <div class="nav-group-title">导航与资源</div>
+          <a href="../ai.html" class="sidebar-nav-item " title="AI 导航">
+            <span class="nav-item-left">
+              <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+              <span class="nav-item-text">AI 导航</span>
+            </span>
+          </a>
+          <a href="../tools.html" class="sidebar-nav-item " title="工具导航">
+            <span class="nav-item-left">
+              <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"></path></svg>
+              <span class="nav-item-text">工具导航</span>
+            </span>
+          </a>
+          <a href="../node-vle.html" class="sidebar-nav-item " title="节点生成器">
+            <span class="nav-item-left">
+              <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="2" y1="12" x2="22" y2="12"></line><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg>
+              <span class="nav-item-text">节点生成器</span>
+            </span>
+          </a>
+          <a href="../nav.html" class="sidebar-nav-item " title="GitHub 导航">
+            <span class="nav-item-left">
+              <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"></polygon></svg>
+              <span class="nav-item-text">GitHub 导航</span>
+            </span>
+          </a>
+          <a href="../files.html" class="sidebar-nav-item " title="资源文件库">
+            <span class="nav-item-left">
+              <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path><line x1="12" y1="11" x2="12" y2="17"></line><line x1="9" y1="14" x2="15" y2="14"></line></svg>
+              <span class="nav-item-text">资源文件库</span>
+            </span>
+          </a>
+          <a href="https://github.com/vmrey/vmrey.github.io" target="_blank" rel="noopener noreferrer" class="sidebar-nav-item" title="GitHub 源码">
+            <span class="nav-item-left">
+              <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0 9 18.13V22"></path></svg>
+              <span class="nav-item-text">GitHub 源码</span>
+            </span>
+          </a>
+          <a href="../about.html" class="sidebar-nav-item " title="关于本站">
+            <span class="nav-item-left">
+              <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+              <span class="nav-item-text">关于本站</span>
+            </span>
+          </a>
+        </div>
+      </div>
+
+      <!-- 底部区域：主题切换与版权声明 -->
+      <div class="sidebar-footer">
+        <div class="theme-toggle-row">
+          <span id="theme-mode-text">深色模式</span>
+          <button id="theme-toggle" class="theme-toggle-btn" type="button" title="切换主题外观"></button>
+        </div>
+        <div class="sidebar-copyright">
+          © 2018 vmrey.github.io<br>用代码与文字记录探索
+        </div>
+      </div>
+    </aside>
+
+    <!-- 主内容区 -->
+    <main class="app-main">
+      <div class="article-container">
+        <!-- 文章标题与元数据头部 -->
+        <header class="article-header">
+          <a href="../index.html" class="back-link">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
+            <span>返回文章列表</span>
+          </a>
+          <h1 class="article-title">Hysteria 2 全平台一键安装脚本：证书托管、防火墙放行与节点链接生成</h1>
+          <div class="article-meta">
+            <span class="post-block-tag">Linux 与服务端</span>
+            <span>·</span>
+            <time datetime="2026-12-23">2026-12-23</time>
+            <span>·</span>
+            <span>9 分钟阅读</span>
+          </div>
+        </header>
+
+        <!-- 正文内容区 -->
+        <div class="article-layout">
+          <article class="article-content" id="main-content">
+            <div class="prose">
+<p>Hysteria 2 是基于 QUIC 的现代网络传输工具，适合在 Linux 服务器上快速搭建高性能加密通道。实际部署时，真正耗时的往往不是安装核心，而是证书路径、目录权限、每日续签同步、防火墙规则、系统自启以及客户端链接整理这些琐碎环节。</p>
+<p>本文分享一套可直接使用的 <code>hy2_install.sh</code> 一键安装脚本。它会自动识别常见 Linux 发行版，补齐缺失依赖，引导填写域名、UDP 端口和证书路径，并完成 Hysteria 2 的安装、配置与验证。</p>
+<div class="nested-file-row standalone-file-card">
+  <div class="file-row-left">
+    <div class="file-type-pill" style="color: #a855f7; border-color: #a855f740; background: rgba(168, 85, 247, 0.1);">
+      .SH
+    </div>
+    <div class="file-name-meta">
+      <div class="file-name-line">
+        <span class="file-main-name">hy2_install.sh</span>
+        <span class="file-size-tag">Shell 脚本</span>
+      </div>
+      <div class="file-desc-line" title="Hysteria 2 全平台一键安装与证书托管脚本（自动配置伪装、防火墙、自启与节点链接）">Hysteria 2 全平台一键安装与证书托管脚本（自动配置伪装、防火墙、自启与节点链接）</div>
+    </div>
+  </div>
+  <div class="file-row-actions">
+    <a href="../assets/files/hy2_install.sh" download="hy2_install.sh" class="file-action-btn primary" title="直接下载 hy2_install.sh">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3"></path><path d="M7 10l5 5 5-5"></path><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path></svg>
+      <span>直接下载</span>
+    </a>
+    <a href="../files.html" class="file-action-btn" title="前往全站文件中心在线预览与管理">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+      <span>文件中心</span>
+    </a>
+  </div>
+</div>
+<h2 id="一-脚本解决哪些问题">一、脚本解决哪些问题</h2>
+<p>手动部署 Hysteria 2 通常需要依次处理以下事项，而脚本将这些步骤串成了一条完整流水线：</p>
+<ul>
+<li>检查并补齐 <code>curl</code>、<code>openssl</code>、<code>iproute2</code>、<code>cron/cronie</code> 等基础依赖；
+</li>
+<li>自动清洗输入的域名，分离纯域名 SNI 与伪装站点 URL；
+</li>
+<li>检测 UDP 端口占用情况，降低与 Nginx HTTP/3 冲突的概率；
+</li>
+<li>自动生成 16～24 位随机字母数字密码；
+</li>
+<li>调用 Hysteria 2 官方脚本安装最新版核心；
+</li>
+<li>复制并托管证书，设置正确的属主、权限与 SELinux 上下文；
+</li>
+<li>写入每日证书同步任务，证书续签后自动重启服务；
+</li>
+<li>生成 <code>/etc/hysteria/config.yaml</code> 配置文件；
+</li>
+<li>自动适配 UFW、Firewalld 与 iptables 放行 UDP 端口；
+</li>
+<li>启动并设置 <code>hysteria-server.service</code> 开机自启；
+</li>
+<li>优先获取公网 IPv4，纯 IPv6 环境下自动回退并输出带方括号的地址；
+</li>
+<li>最终直接生成 IP 直连与域名直连两种 <code>hy2://</code> 节点链接。
+</li>
+</ul>
+<div class="mermaid-wrap"><pre class="mermaid">flowchart TD
+    A[&quot;Root 权限检查&quot;] --&gt; B[&quot;补装基础依赖&quot;]
+    B --&gt; C[&quot;输入域名、端口与证书路径&quot;]
+    C --&gt; D[&quot;生成随机连接密码&quot;]
+    D --&gt; E[&quot;安装 Hysteria 2 核心&quot;]
+    E --&gt; F[&quot;托管证书并设置权限&quot;]
+    F --&gt; G[&quot;写入每日证书同步任务&quot;]
+    G --&gt; H[&quot;生成 config.yaml&quot;]
+    H --&gt; I[&quot;适配并放行防火墙 UDP 端口&quot;]
+    I --&gt; J[&quot;启动服务并设置开机自启&quot;]
+    J --&gt; K[&quot;输出 IPv4 / IPv6 节点链接&quot;]</pre></div>
+<h2 id="二-运行前准备">二、运行前准备</h2>
+<p>在运行脚本前，建议先确认服务器满足以下条件：</p>
+<ol>
+<li>使用具有 <code>root</code> 权限的账号，或可以通过 <code>sudo</code> 执行命令；
+</li>
+<li>系统基于 <code>systemd</code>，例如 Debian、Ubuntu、CentOS、AlmaLinux、Rocky Linux；
+</li>
+<li>已准备一个解析到服务器公网 IP 的域名；
+</li>
+<li>已持有有效的 SSL 证书公钥与私钥文件；
+</li>
+<li>云厂商安全组或宝塔面板已放行目标 UDP 端口；
+</li>
+<li>如果使用宝塔面板申请证书，默认路径通常为：
+
+<ul>
+<li>公钥：<code>/www/server/panel/vhost/cert/你的域名/fullchain.pem</code>
+</li>
+<li>私钥：<code>/www/server/panel/vhost/cert/你的域名/privkey.pem</code>
+</li>
+</ul>
+</li>
+</ol>
+<div class="callout callout-important">
+  <div class="callout-title">
+    <svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor"><path d="M0 1.75C0 .784.784 0 1.75 0h12.5C15.216 0 16 .784 16 1.75v9.5A1.75 1.75 0 0 1 14.25 13H9.06l-2.573 2.573A1.458 1.458 0 0 1 4 14.543V13H1.75A1.75 1.75 0 0 1 0 11.25Zm1.75-.25a.25.25 0 0 0-.25.25v9.5c0 .138.112.25.25.25h2.75a.75.75 0 0 1 .75.75v2.19l2.72-2.72a.749.749 0 0 1 .53-.22h6.5a.25.25 0 0 0 .25-.25v-9.5a.25.25 0 0 0-.25-.25Zm7 2.25v2.5a.75.75 0 0 1-1.5 0v-2.5a.75.75 0 0 1 1.5 0ZM9 9a1 1 0 1 1-2 0 1 1 0 0 1 2 0Z"/></svg>
+    <span>Important</span>
+  </div>
+  <div class="callout-body">
+    <p>Hysteria 2 使用 UDP 传输，而不是 TCP。请同时检查系统防火墙、宝塔面板防火墙和云服务器安全组，确保目标 UDP 端口已经放行。</p>
+  </div>
+</div>
+<h2 id="三-安装与脚本下载">三、安装与脚本下载</h2>
+<p>请先使用 <code>root</code> 用户登录服务器（例如执行 <code>sudo -i</code>），然后根据服务器环境选择以下任意一种方式运行脚本。</p>
+<h3 id="方法一-使用-curl-推荐-最快捷">方法一：使用 <code>curl</code>（推荐，最快捷）</h3>
+<p>此命令会直接读取网络文件并执行，不会在服务器本地留下脚本文件。</p>
+<pre><code class="language-bash">bash &lt;(curl -Ls https://vmrey.github.io/assets/files/hy2_install.sh)</code></pre>
+<h3 id="方法二-使用-wget">方法二：使用 <code>wget</code></h3>
+<p>如果服务器没有安装 <code>curl</code>，可以使用 <code>wget</code> 达到相同的效果。脚本已适配管道执行，会自动从终端读取交互参数。</p>
+<pre><code class="language-bash">wget -O- https://vmrey.github.io/assets/files/hy2_install.sh | bash</code></pre>
+<h3 id="方法三-分步执行-适合需要先检查代码的用户">方法三：分步执行（适合需要先检查代码的用户）</h3>
+<p>将脚本下载到本地，赋予执行权限后再手动运行。</p>
+<pre><code class="language-bash"># 1. 下载脚本
+curl -O https://vmrey.github.io/assets/files/hy2_install.sh
+
+# 2. 赋予脚本执行权限
+chmod +x hy2_install.sh
+
+# 3. 运行脚本
+./hy2_install.sh</code></pre>
+<div class="callout callout-note">
+  <div class="callout-title">
+    <svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor"><path d="M0 8a8 8 0 1 1 16 0A8 8 0 0 1 0 8Zm8-6.5a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13ZM6.5 7.75A.75.75 0 0 1 7.25 7h1a.75.75 0 0 1 .75.75v2.75h.25a.75.75 0 0 1 0 1.5h-2a.75.75 0 0 1 0-1.5h.25v-2h-.25a.75.75 0 0 1-.75-.75ZM8 6a1 1 0 1 1 0-2 1 1 0 0 1 0 2Z"/></svg>
+    <span>Note</span>
+  </div>
+  <div class="callout-body">
+    <p><code>bash &lt;(curl ...)</code> 与 <code>wget -O- ... | bash</code> 都需要在交互式 SSH 终端中运行。脚本已针对管道执行进行兼容处理，交互参数会通过 <code>/dev/tty</code> 从当前终端读取，因此无需提前把脚本保存到本地。</p>
+  </div>
+</div>
+<h2 id="四-怎么用-使用步骤">四、怎么用？（使用步骤）</h2>
+<ol>
+<li><strong>连接服务器</strong>：使用 SSH 客户端（如 Termius、Xshell、PuTTY 或系统终端）连接到 Linux 服务器，并切换到 <code>root</code> 用户。
+</li>
+<li><strong>复制命令</strong>：根据服务器环境复制上面的任意一条安装命令。
+</li>
+<li><strong>执行安装</strong>：在服务器终端内粘贴命令并按回车运行。
+</li>
+<li><strong>跟随提示操作</strong>：依次输入绑定域名、UDP 端口、SSL 公钥证书路径和私钥证书路径；连接密码会由脚本自动生成。
+</li>
+<li><strong>保存节点信息</strong>：安装完成后，终端会输出 IP 直连与域名直连两种 <code>hy2://</code> 节点链接，请妥善复制并保存。
+</li>
+<li><strong>检查运行状态</strong>：根据文末的验证命令检查 <code>hysteria-server.service</code>、UDP 端口监听和防火墙规则。
+</li>
+</ol>
+<h2 id="五-交互式配置说明">五、交互式配置说明</h2>
+<p>脚本启动后，会依次询问以下参数：</p>
+<div class="table-container">
+<table class="markdown-table">
+  <thead>
+    <tr>
+      <th style="text-align: left">配置项</th>
+      <th style="text-align: left">默认值</th>
+      <th style="text-align: left">说明</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td style="text-align: left">绑定域名</td>
+      <td style="text-align: left">无</td>
+      <td style="text-align: left">例如 <code>example.com</code>，也可以直接输入 <code>https://example.com/path</code>，脚本会自动提取纯域名用于 SNI</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">Hysteria 2 监听端口</td>
+      <td style="text-align: left"><code>443</code></td>
+      <td style="text-align: left">使用 UDP 端口；脚本会调用 <code>ss -ulnp</code> 检查是否已被占用</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">SSL 公钥证书路径</td>
+      <td style="text-align: left">宝塔默认证书路径</td>
+      <td style="text-align: left">必须指向真实存在的 <code>fullchain.pem</code> 文件</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">SSL 私钥证书路径</td>
+      <td style="text-align: left">宝塔默认私钥路径</td>
+      <td style="text-align: left">必须指向真实存在的 <code>privkey.pem</code> 文件</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">连接密码</td>
+      <td style="text-align: left">自动生成</td>
+      <td style="text-align: left">脚本会生成 16～24 位随机字母数字密码</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+<p>域名处理规则较为宽松：</p>
+<pre><code class="language-text">输入 https://example.com/some-path
+  -&gt; SNI 纯域名：example.com
+  -&gt; 伪装网址：https://example.com/some-path
+
+输入 example.com
+  -&gt; SNI 纯域名：example.com
+  -&gt; 伪装网址：https://example.com</code></pre>
+<p>这样既能让证书域名与 SNI 保持一致，也不影响伪装代理站点使用完整 URL。</p>
+<h2 id="六-安装流程逐项拆解">六、安装流程逐项拆解</h2>
+<h3 id="1-依赖补装与服务检查">1. 依赖补装与服务检查</h3>
+<p>脚本会检查 <code>curl</code>、<code>openssl</code>、<code>ss</code> 与 <code>crontab</code>，并根据系统包管理器自动补齐：</p>
+<ul>
+<li>Debian / Ubuntu 使用 <code>apt-get</code>；
+</li>
+<li>CentOS / AlmaLinux / Rocky 使用 <code>dnf</code> 或 <code>yum</code>；
+</li>
+<li>同时尝试启用 <code>cron</code> 或 <code>crond</code> 服务，为后续证书自动同步做准备。
+</li>
+</ul>
+<h3 id="2-调用官方脚本安装核心">2. 调用官方脚本安装核心</h3>
+<p>核心安装阶段会执行 Hysteria 2 官方安装入口：</p>
+<pre><code class="language-bash">bash &lt;(curl -fsSL https://get.hy2.sh/)</code></pre>
+<p>如果网络连接失败，脚本会直接退出并提示检查网络。</p>
+<h3 id="3-托管证书与权限收敛">3. 托管证书与权限收敛</h3>
+<p>脚本会将源证书复制到 Hysteria 2 的独立证书目录：</p>
+<pre><code class="language-text">/etc/hysteria/cert/fullchain.pem
+/etc/hysteria/cert/privkey.pem</code></pre>
+<p>随后执行权限配置：</p>
+<pre><code class="language-bash">chown -R hysteria:hysteria /etc/hysteria/cert
+chmod 644 /etc/hysteria/cert/fullchain.pem
+chmod 600 /etc/hysteria/cert/privkey.pem</code></pre>
+<p>如果系统存在 <code>restorecon</code>，脚本还会自动修复 RHEL / CentOS / AlmaLinux / Rocky 上的 SELinux 上下文，避免服务因安全上下文不正确而无法读取证书。</p>
+<h3 id="4-每日证书自动同步">4. 每日证书自动同步</h3>
+<p>宝塔面板或 Certbot 续签证书时，通常会覆盖原路径文件，而 Hysteria 2 实际读取的是 <code>/etc/hysteria/cert/</code> 下的副本。为避免续签后证书不同步，脚本会创建每天 <code>03:15</code> 执行的 cron 任务：</p>
+<pre><code class="language-text">15 3 * * * 复制源证书到 /etc/hysteria/cert/ -&gt; 修正权限与 SELinux -&gt; 重启 hysteria-server</code></pre>
+<p>写入前，脚本会删除 crontab 中已有的 <code>/etc/hysteria/cert/fullchain.pem</code> 相关旧记录，避免重复任务不断累积。</p>
+<p>可以使用以下命令确认任务是否存在：</p>
+<pre><code class="language-bash">crontab -l | grep '/etc/hysteria/cert/fullchain.pem'</code></pre>
+<h3 id="5-生成-hysteria-2-配置文件">5. 生成 Hysteria 2 配置文件</h3>
+<p>脚本会写入 <code>/etc/hysteria/config.yaml</code>，核心结构如下：</p>
+<pre><code class="language-yaml">listen: :443
+
+tls:
+  cert: /etc/hysteria/cert/fullchain.pem
+  key: /etc/hysteria/cert/privkey.pem
+
+auth:
+  type: password
+  password: &lt;脚本生成的随机连接密码&gt;
+
+masquerade:
+  type: proxy
+  proxy:
+    url: https://example.com
+    rewriteHost: true</code></pre>
+<p>其中：</p>
+<ul>
+<li><code>listen</code> 控制 UDP 监听端口；
+</li>
+<li><code>tls</code> 指向托管后的证书副本；
+</li>
+<li><code>auth</code> 使用随机密码认证；
+</li>
+<li><code>masquerade</code> 将未认证请求伪装为反向代理访问目标网站；
+</li>
+<li><code>rewriteHost: true</code> 会重写 Host 请求头，提升站点伪装兼容性。
+</li>
+</ul>
+<h3 id="6-自动放行防火墙">6. 自动放行防火墙</h3>
+<p>脚本会根据系统当前状态选择不同策略：</p>
+<div class="table-container">
+<table class="markdown-table">
+  <thead>
+    <tr>
+      <th style="text-align: left">防火墙环境</th>
+      <th style="text-align: left">处理方式</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td style="text-align: left">UFW 已启用</td>
+      <td style="text-align: left">执行 <code>ufw allow &lt;端口&gt;/udp</code></td>
+    </tr>
+    <tr>
+      <td style="text-align: left">Firewalld 已启用</td>
+      <td style="text-align: left">永久添加 UDP 端口并 <code>firewall-cmd --reload</code></td>
+    </tr>
+    <tr>
+      <td style="text-align: left">iptables 存在拦截规则</td>
+      <td style="text-align: left">为 IPv4 / IPv6 插入 UDP ACCEPT 规则，并尝试使用 <code>netfilter-persistent</code>、<code>/etc/iptables</code> 或 <code>/etc/sysconfig</code> 持久化</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">未检测到活跃防火墙</td>
+      <td style="text-align: left">输出提示，提醒手动检查宝塔面板或云厂商安全组</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+<div class="callout callout-tip">
+  <div class="callout-title">
+    <svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor"><path d="M8 1.5c-2.363 0-4 1.69-4 3.75 0 .984.424 1.625.984 2.304l.214.253c.223.264.47.556.673.848.284.411.537.896.621 1.49a.75.75 0 0 1-1.484.211c-.04-.282-.163-.547-.37-.847a8.456 8.456 0 0 0-.542-.68c-.629-.757-1.346-1.62-1.346-3.08A5.25 5.25 0 0 1 8 0a5.25 5.25 0 0 1 5.25 5.25c0 1.46-.717 2.323-1.346 3.08a8.456 8.456 0 0 0-.542.68c-.207.3-.33.565-.37.847a.75.75 0 0 1-1.485-.212c.084-.593.337-1.078.621-1.489.203-.292.45-.584.673-.848.075-.088.147-.173.213-.253.561-.679.985-1.32.985-2.304 0-2.06-1.637-3.75-4-3.75ZM5.75 12h4.5a.75.75 0 0 1 0 1.5h-4.5a.75.75 0 0 1 0-1.5Zm1 3h2.5a.75.75 0 0 1 0 1.5h-2.5a.75.75 0 0 1 0-1.5Z"/></svg>
+    <span>Tip</span>
+  </div>
+  <div class="callout-body">
+    <p>即使脚本已经自动放行本机防火墙，云服务器安全组仍然是独立的一层。购买 VPS 后请务必在云控制台放行相同的 UDP 端口。</p>
+  </div>
+</div>
+<h3 id="7-启动服务并生成节点链接">7. 启动服务并生成节点链接</h3>
+<p>最后，脚本会启用并重启 <code>hysteria-server.service</code>，等待两秒后检查服务是否处于 <code>active</code> 状态。</p>
+<p>如果启动成功，脚本会优先通过 <code>ifconfig.me</code> / <code>ip.sb</code> 获取公网 IPv4；如果服务器只有 IPv6，则会自动获取 IPv6 并在链接中加上方括号。随后输出两种客户端链接：</p>
+<pre><code class="language-text">IP 直连（推荐）：
+hy2://&lt;password&gt;@&lt;server-ip&gt;:&lt;port&gt;/?sni=&lt;domain&gt;#Hy2_Node_&lt;domain&gt;
+
+域名直连：
+hy2://&lt;password&gt;@&lt;domain&gt;:&lt;port&gt;/?sni=&lt;domain&gt;#Hy2_Domain_&lt;domain&gt;</code></pre>
+<h2 id="七-两种节点链接怎么选">七、两种节点链接怎么选</h2>
+<h3 id="ip-直连链接-推荐">IP 直连链接（推荐）</h3>
+<p>格式：</p>
+<pre><code class="language-text">hy2://&lt;password&gt;@&lt;server-ip&gt;:&lt;port&gt;/?sni=&lt;domain&gt;#Hy2_Node_&lt;domain&gt;</code></pre>
+<p>即使域名开启了 Cloudflare 小黄云代理，也可以使用 IP 直连方式，因为链接中仍然通过 <code>sni=&lt;domain&gt;</code> 完成证书校验与域名匹配，同时绕开了 CDN 对 UDP 流量的限制。</p>
+<h3 id="域名直连链接">域名直连链接</h3>
+<p>格式：</p>
+<pre><code class="language-text">hy2://&lt;password&gt;@&lt;domain&gt;:&lt;port&gt;/?sni=&lt;domain&gt;#Hy2_Domain_&lt;domain&gt;</code></pre>
+<p>域名直连要求域名解析直接指向服务器 IP。如果域名开启了 Cloudflare 橙色云朵代理，UDP 流量通常无法按预期到达源站，此时应使用 IP 直连链接，或将域名切换为 DNS Only 灰云模式。</p>
+<div class="callout callout-note">
+  <div class="callout-title">
+    <svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor"><path d="M0 8a8 8 0 1 1 16 0A8 8 0 0 1 0 8Zm8-6.5a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13ZM6.5 7.75A.75.75 0 0 1 7.25 7h1a.75.75 0 0 1 .75.75v2.75h.25a.75.75 0 0 1 0 1.5h-2a.75.75 0 0 1 0-1.5h.25v-2h-.25a.75.75 0 0 1-.75-.75ZM8 6a1 1 0 1 1 0-2 1 1 0 0 1 0 2Z"/></svg>
+    <span>Note</span>
+  </div>
+  <div class="callout-body">
+    <p>脚本输出的连接密码和 <code>hy2://</code> 链接等同于客户端凭据，请勿公开截图、提交到代码仓库或发送给无关人员。</p>
+  </div>
+</div>
+<h2 id="八-安装后验证与常见排障">八、安装后验证与常见排障</h2>
+<h3 id="1-检查服务状态">1. 检查服务状态</h3>
+<pre><code class="language-bash">systemctl status hysteria-server.service --no-pager</code></pre>
+<p>正常状态应显示 <code>active (running)</code>。</p>
+<h3 id="2-查看最近日志">2. 查看最近日志</h3>
+<pre><code class="language-bash">journalctl -u hysteria-server.service -n 50 --no-pager</code></pre>
+<p>如果服务启动失败，优先查看日志中的证书路径、权限、端口占用和 YAML 配置错误。</p>
+<h3 id="3-检查-udp-端口监听">3. 检查 UDP 端口监听</h3>
+<pre><code class="language-bash">ss -ulnp | grep ':443 '</code></pre>
+<p>如果使用了自定义端口，将 <code>443</code> 替换为实际端口。</p>
+<h3 id="4-检查防火墙规则">4. 检查防火墙规则</h3>
+<pre><code class="language-bash"># UFW
+ufw status verbose
+
+# Firewalld
+firewall-cmd --list-ports
+
+# iptables
+iptables -L INPUT -n --line-numbers</code></pre>
+<h3 id="5-常见问题对照">5. 常见问题对照</h3>
+<div class="table-container">
+<table class="markdown-table">
+  <thead>
+    <tr>
+      <th style="text-align: left">现象</th>
+      <th style="text-align: left">可能原因</th>
+      <th style="text-align: left">处理方式</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td style="text-align: left">服务无法启动</td>
+      <td style="text-align: left">证书路径错误、权限异常或配置语法错误</td>
+      <td style="text-align: left">查看 <code>journalctl -u hysteria-server -n 50 --no-pager</code></td>
+    </tr>
+    <tr>
+      <td style="text-align: left">客户端无法连接</td>
+      <td style="text-align: left">云安全组或面板未放行 UDP 端口</td>
+      <td style="text-align: left">同时检查安全组、宝塔防火墙、UFW / Firewalld / iptables</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">443 端口冲突</td>
+      <td style="text-align: left">Nginx 开启了 HTTP/3 并占用 UDP 443</td>
+      <td style="text-align: left">更换 Hysteria 2 端口，或关闭 Nginx HTTP/3</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">域名链接不可用</td>
+      <td style="text-align: left">域名开启了 Cloudflare 橙色云代理</td>
+      <td style="text-align: left">改用 IP 直连链接，或切换为 DNS Only</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">续签后证书过期</td>
+      <td style="text-align: left">源证书路径与控制任务不一致</td>
+      <td style="text-align: left">检查 <code>crontab -l</code> 并确认证书实际续签路径</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">纯 IPv6 主机显示占位地址</td>
+      <td style="text-align: left">公网 IP 检测接口暂时不可用</td>
+      <td style="text-align: left">手动将节点链接中的服务器地址替换为实际 IPv6 地址并保留方括号</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+<h2 id="九-安全与合规提醒">九、安全与合规提醒</h2>
+<p>这套脚本会以 <code>root</code> 身份修改系统软件包、<code>/etc/hysteria/</code> 配置、cron 任务、防火墙规则以及 systemd 服务，因此请只在自有或已获授权的服务器上运行，并在执行前阅读脚本内容。</p>
+<p>建议同时做好以下防护：</p>
+<ul>
+<li>妥善保存脚本生成的连接密码与节点链接；
+</li>
+<li>不要将真实 <code>config.yaml</code>、私钥文件或节点链接提交到公开仓库；
+</li>
+<li>定期更新系统和 Hysteria 2 核心；
+</li>
+<li>仅开放业务所需的 UDP 端口；
+</li>
+<li>遵守所在地区法律法规、云服务商条款以及单位网络管理规定。
+</li>
+</ul>
+<h2 id="十-总结">十、总结</h2>
+<p><code>hy2_install.sh</code> 将 Hysteria 2 部署中最容易遗漏的证书托管、权限设置、续签同步、防火墙适配和开机自启整合为一条可重复执行的流程。对于需要快速搭建测试环境或统一运维多台 Linux 服务器的场景，可以显著减少手工配置成本。</p>
+<p>下载脚本后，建议先使用“下载再检查”的方式浏览内容，再根据实际域名、证书路径和 UDP 端口执行安装。安装完成后，优先保存 IP 直连节点链接，并通过服务状态、日志与防火墙规则逐项确认部署结果。</p>
+            </div>
+
+            <div class="post-block-footer" style="margin-top: 3.5rem; padding-top: 1.5rem; border-top: 1px dashed var(--border);">
+              <a href="../index.html" class="back-link">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
+                <span>返回文章列表</span>
+              </a>
+            </div>
+          </article>
+        </div>
+      </div>
+
+        <!-- 右侧文章大纲 TOC -->
+        <aside class="article-toc-panel" aria-label="文章目录大纲">
+          <div class="toc-box">
+            <div class="toc-box-title">本页导读 · 快速直达</div>
+            <ul class="toc-list">
+            <li>
+              <a href="#一-脚本解决哪些问题" class="toc-link" title="一、脚本解决哪些问题">一、脚本解决哪些问题</a>
+            </li>
+            <li>
+              <a href="#二-运行前准备" class="toc-link" title="二、运行前准备">二、运行前准备</a>
+            </li>
+            <li>
+              <a href="#三-安装与脚本下载" class="toc-link" title="三、安装与脚本下载">三、安装与脚本下载</a>
+            </li>
+            <li>
+              <a href="#方法一-使用-curl-推荐-最快捷" class="toc-link" title="方法一：使用 `curl`（推荐，最快捷）">方法一：使用 `curl`（推荐，最快捷）</a>
+            </li>
+            <li>
+              <a href="#方法二-使用-wget" class="toc-link" title="方法二：使用 `wget`">方法二：使用 `wget`</a>
+            </li>
+            <li>
+              <a href="#方法三-分步执行-适合需要先检查代码的用户" class="toc-link" title="方法三：分步执行（适合需要先检查代码的用户）">方法三：分步执行（适合需要先检查代码的用户）</a>
+            </li>
+            <li>
+              <a href="#四-怎么用-使用步骤" class="toc-link" title="四、怎么用？（使用步骤）">四、怎么用？（使用步骤）</a>
+            </li>
+            <li>
+              <a href="#五-交互式配置说明" class="toc-link" title="五、交互式配置说明">五、交互式配置说明</a>
+            </li>
+            <li>
+              <a href="#六-安装流程逐项拆解" class="toc-link" title="六、安装流程逐项拆解">六、安装流程逐项拆解</a>
+            </li>
+            <li>
+              <a href="#1-依赖补装与服务检查" class="toc-link" title="1. 依赖补装与服务检查">1. 依赖补装与服务检查</a>
+            </li>
+            <li>
+              <a href="#2-调用官方脚本安装核心" class="toc-link" title="2. 调用官方脚本安装核心">2. 调用官方脚本安装核心</a>
+            </li>
+            <li>
+              <a href="#3-托管证书与权限收敛" class="toc-link" title="3. 托管证书与权限收敛">3. 托管证书与权限收敛</a>
+            </li>
+            <li>
+              <a href="#4-每日证书自动同步" class="toc-link" title="4. 每日证书自动同步">4. 每日证书自动同步</a>
+            </li>
+            <li>
+              <a href="#5-生成-hysteria-2-配置文件" class="toc-link" title="5. 生成 Hysteria 2 配置文件">5. 生成 Hysteria 2 配置文件</a>
+            </li>
+            <li>
+              <a href="#6-自动放行防火墙" class="toc-link" title="6. 自动放行防火墙">6. 自动放行防火墙</a>
+            </li>
+            <li>
+              <a href="#7-启动服务并生成节点链接" class="toc-link" title="7. 启动服务并生成节点链接">7. 启动服务并生成节点链接</a>
+            </li>
+            <li>
+              <a href="#七-两种节点链接怎么选" class="toc-link" title="七、两种节点链接怎么选">七、两种节点链接怎么选</a>
+            </li>
+            <li>
+              <a href="#ip-直连链接-推荐" class="toc-link" title="IP 直连链接（推荐）">IP 直连链接（推荐）</a>
+            </li>
+            <li>
+              <a href="#域名直连链接" class="toc-link" title="域名直连链接">域名直连链接</a>
+            </li>
+            <li>
+              <a href="#八-安装后验证与常见排障" class="toc-link" title="八、安装后验证与常见排障">八、安装后验证与常见排障</a>
+            </li>
+            <li>
+              <a href="#1-检查服务状态" class="toc-link" title="1. 检查服务状态">1. 检查服务状态</a>
+            </li>
+            <li>
+              <a href="#2-查看最近日志" class="toc-link" title="2. 查看最近日志">2. 查看最近日志</a>
+            </li>
+            <li>
+              <a href="#3-检查-udp-端口监听" class="toc-link" title="3. 检查 UDP 端口监听">3. 检查 UDP 端口监听</a>
+            </li>
+            <li>
+              <a href="#4-检查防火墙规则" class="toc-link" title="4. 检查防火墙规则">4. 检查防火墙规则</a>
+            </li>
+            <li>
+              <a href="#5-常见问题对照" class="toc-link" title="5. 常见问题对照">5. 常见问题对照</a>
+            </li>
+            <li>
+              <a href="#九-安全与合规提醒" class="toc-link" title="九、安全与合规提醒">九、安全与合规提醒</a>
+            </li>
+            <li>
+              <a href="#十-总结" class="toc-link" title="十、总结">十、总结</a>
+            </li>
+            </ul>
+          </div>
+        </aside>
+    </main>
+
+  </div>
+
+  <!-- 全局回到顶部按钮 (右下角固定) -->
+  <button id="back-to-top-btn" class="back-to-top-btn" type="button" title="回到顶部" aria-label="回到顶部">
+    <svg class="back-to-top-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+      <polyline points="18 15 12 9 6 15"></polyline>
+    </svg>
+  </button>
+
+  <script defer src="../js/config.js?v=20261217b"></script>
+  <script defer src="../data/search-index.js?v=20261217b"></script>
+  <script defer src="../js/main.js?v=20261217b"></script>
+  <script defer src="../js/prism.js?v=20261217b"></script>
+  <script defer src="../js/search.js?v=20261217b"></script>
+  <script defer src="../js/file-preview.js?v=20261217b"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+  <script>
+
+    async function initMermaidChart() {
+      if (window.mermaid) {
+        const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+        mermaid.initialize({
+          startOnLoad: false,
+          theme: isDark ? 'dark' : 'neutral',
+          securityLevel: 'loose',
+          fontFamily: 'inherit'
+        });
+        try {
+          await mermaid.run({ querySelector: '.mermaid' });
+        } catch (e) {
+          console.warn('Mermaid render notice:', e);
+        }
+        if (typeof window.initDiagramViewer === 'function') {
+          window.initDiagramViewer();
+        }
+      }
+    }
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initMermaidChart);
+    } else {
+      initMermaidChart();
+    }
+  </script>
+</body>
+</html>
