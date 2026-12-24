@@ -80,7 +80,8 @@ while true; do
     fi
 done
 
-CLEAN_DOMAIN=$(echo "$RAW_DOMAIN" | sed -E 's#^https?://##; s#/.*$##')
+# 统一提取并转小写，适配宝塔面板及标准证书目录规范
+CLEAN_DOMAIN=$(echo "$RAW_DOMAIN" | sed -E 's#^https?://##; s#/.*$##' | tr '[:upper:]' '[:lower:]')
 
 if [[ "$RAW_DOMAIN" =~ ^https?:// ]]; then
     MASQ_URL="${RAW_DOMAIN%/}"
@@ -96,15 +97,22 @@ while true; do
     read_prompt "2. 请输入 Hysteria 2 主监听 UDP 端口 [默认: 443]: " HY2_PORT
     HY2_PORT=${HY2_PORT:-443}
     if [[ "$HY2_PORT" =~ ^[0-9]+$ ]] && (( HY2_PORT >= 1 && HY2_PORT <= 65535 )); then
+        # 检查端口是否被非 hysteria 进程占用
+        OCCUPIED_INFO=$(ss -ulnp 2>/dev/null | grep -E ":${HY2_PORT}[[:space:]]" | grep -v "hysteria" || true)
+        if [[ -n "$OCCUPIED_INFO" ]]; then
+            echo -e "${YELLOW}   警告: 检测到 UDP ${HY2_PORT} 端口已被其他程序占用（可能是 Nginx 开启了 HTTP/3/QUIC）！${NC}"
+            read_prompt "   是否仍强制使用该端口? [y/N, 默认: N，按回车重新输入端口]: " FORCE_PORT
+            if [[ "$FORCE_PORT" =~ ^[Yy]$ ]]; then
+                break
+            else
+                continue
+            fi
+        fi
         break
     else
         echo -e "${RED}   端口号必须是 1-65535 之间的数字！${NC}"
     fi
 done
-
-if ss -ulnp 2>/dev/null | grep -q ":${HY2_PORT} "; then
-    echo -e "${YELLOW}   警告: 检测到 UDP ${HY2_PORT} 端口当前已被占用（可能是 Nginx 开启了 HTTP/3），可能会导致启动冲突！${NC}"
-fi
 
 # 3. 交互式获取证书路径
 DEFAULT_CERT="/www/server/panel/vhost/cert/${CLEAN_DOMAIN}/fullchain.pem"
@@ -155,9 +163,17 @@ HOP_RANGE=""
 HOP_START=""
 HOP_END=""
 if [[ "$ENABLE_HOPPING" =~ ^[Yy]$ ]]; then
+    # 在 26000 - 36000 之间随机生成一段 500 到 1000 个连续端口的区间
+    PORT_COUNT=$(shuf -i 500-1000 -n 1 2>/dev/null || echo 750)
+    RAND_SPAN=$((PORT_COUNT - 1))
+    MAX_START=$((36000 - RAND_SPAN))
+    DEFAULT_START=$(shuf -i 26000-${MAX_START} -n 1 2>/dev/null || echo 28000)
+    DEFAULT_END=$((DEFAULT_START + RAND_SPAN))
+    DEFAULT_HOP_RANGE="${DEFAULT_START}-${DEFAULT_END}"
+
     while true; do
-        read_prompt "   请输入跳跃端口范围 (格式: 起始端口-结束端口) [默认: 20000-50000]: " HOP_RANGE
-        HOP_RANGE=${HOP_RANGE:-20000-50000}
+        read_prompt "   请输入跳跃端口范围 (格式: 起始端口-结束端口) [默认随机: ${DEFAULT_HOP_RANGE} (共${PORT_COUNT}个)]: " HOP_RANGE
+        HOP_RANGE=${HOP_RANGE:-$DEFAULT_HOP_RANGE}
         if [[ "$HOP_RANGE" =~ ^([0-9]+)-([0-9]+)$ ]]; then
             HOP_START="${BASH_REMATCH[1]}"
             HOP_END="${BASH_REMATCH[2]}"
@@ -198,7 +214,12 @@ fi
 
 if command -v crontab &>/dev/null; then
     CRON_JOB="15 3 * * * cp -f \"${CERT_PATH}\" /etc/hysteria/cert/fullchain.pem && cp -f \"${KEY_PATH}\" /etc/hysteria/cert/privkey.pem && chown -R hysteria:hysteria /etc/hysteria/cert && chmod 600 /etc/hysteria/cert/privkey.pem && (command -v restorecon >/dev/null 2>&1 && restorecon -Rv /etc/hysteria/cert >/dev/null 2>&1 || true) && systemctl restart hysteria-server.service >/dev/null 2>&1"
-    (crontab -l 2>/dev/null | grep -v "/etc/hysteria/cert/fullchain.pem" | grep -v "^$"; echo "$CRON_JOB") | crontab -
+    EXISTING_CRON=$(crontab -l 2>/dev/null | grep -v "/etc/hysteria/cert/fullchain.pem" || true)
+    if [[ -n "$EXISTING_CRON" ]]; then
+        printf "%s\n%s\n" "$EXISTING_CRON" "$CRON_JOB" | crontab -
+    else
+        printf "%s\n" "$CRON_JOB" | crontab -
+    fi
 fi
 
 echo -e "\n${YELLOW}[3/5] 正在生成 /etc/hysteria/config.yaml 配置文件...${NC}"
@@ -235,12 +256,16 @@ EOF
 
 echo -e "\n${YELLOW}[4/5] 正在配置防火墙规则及跨重启持久化端口跳跃...${NC}"
 
-# 封装清理旧 NAT 跳跃规则的函数 (按 comment 精确匹配，避免更换端口后旧规则残留)
-clean_old_nat_rules() {
+# 封装清理旧 iptables 规则的函数 (同时清理 NAT 转发规则与 INPUT 放行规则，避免残留)
+clean_old_iptables_rules() {
     if command -v iptables &>/dev/null; then
         while iptables -t nat -S PREROUTING 2>/dev/null | grep -q "hy2_port_hopping"; do
             RULE=$(iptables -t nat -S PREROUTING | grep "hy2_port_hopping" | head -n 1 | sed 's/^-A /-D /')
             iptables -t nat $RULE 2>/dev/null || break
+        done
+        while iptables -S INPUT 2>/dev/null | grep -q "hy2_firewall_allow"; do
+            RULE_IN=$(iptables -S INPUT | grep "hy2_firewall_allow" | head -n 1 | sed 's/^-A /-D /')
+            iptables $RULE_IN 2>/dev/null || break
         done
     fi
     if command -v ip6tables &>/dev/null; then
@@ -248,14 +273,20 @@ clean_old_nat_rules() {
             RULE6=$(ip6tables -t nat -S PREROUTING | grep "hy2_port_hopping" | head -n 1 | sed 's/^-A /-D /')
             ip6tables -t nat $RULE6 2>/dev/null || break
         done
+        while ip6tables -S INPUT 2>/dev/null | grep -q "hy2_firewall_allow"; do
+            RULE6_IN=$(ip6tables -S INPUT | grep "hy2_firewall_allow" | head -n 1 | sed 's/^-A /-D /')
+            ip6tables $RULE6_IN 2>/dev/null || break
+        done
     fi
 }
 
-# 4.1 清理可能存在的旧版本脚本 NAT 规则
-clean_old_nat_rules
+# 4.1 清理可能存在的旧版本脚本规则
+clean_old_iptables_rules
 
-# 4.2 处理系统防火墙放行与转发
+# 4.2 检测防火墙模式
+FW_MODE="none"
 if command -v ufw &>/dev/null && ufw status 2>/dev/null | grep -q "Status: active"; then
+    FW_MODE="ufw"
     ufw allow "${HY2_PORT}/udp" >/dev/null 2>&1
     if [[ -n "$HOP_RANGE" ]]; then
         ufw allow "${HOP_START}:${HOP_END}/udp" >/dev/null 2>&1
@@ -265,6 +296,7 @@ if command -v ufw &>/dev/null && ufw status 2>/dev/null | grep -q "Status: activ
     fi
 
 elif command -v firewall-cmd &>/dev/null && systemctl is-active --quiet firewalld; then
+    FW_MODE="firewalld"
     firewall-cmd --permanent --add-port="${HY2_PORT}/udp" >/dev/null 2>&1
     # 清理 firewalld 旧转发规则
     OLD_FWDS=$(firewall-cmd --permanent --list-forward-ports 2>/dev/null | tr ' ' '\n' | grep "proto=udp" || true)
@@ -281,53 +313,88 @@ elif command -v firewall-cmd &>/dev/null && systemctl is-active --quiet firewall
     firewall-cmd --reload >/dev/null 2>&1
 
 elif command -v iptables &>/dev/null && { iptables -S INPUT 2>/dev/null | grep -qE "\-P INPUT (DROP|REJECT)|DROP|REJECT"; }; then
-    iptables -C INPUT -p udp --dport "${HY2_PORT}" -j ACCEPT 2>/dev/null || \
-        iptables -I INPUT 1 -p udp --dport "${HY2_PORT}" -j ACCEPT 2>/dev/null
-    if [[ -n "$HOP_RANGE" ]]; then
-        iptables -C INPUT -p udp --dport "${HOP_START}:${HOP_END}" -j ACCEPT 2>/dev/null || \
-            iptables -I INPUT 1 -p udp --dport "${HOP_START}:${HOP_END}" -j ACCEPT 2>/dev/null
-    fi
-
-    if command -v ip6tables &>/dev/null && { ip6tables -S INPUT 2>/dev/null | grep -qE "\-P INPUT (DROP|REJECT)|DROP|REJECT"; }; then
-        ip6tables -C INPUT -p udp --dport "${HY2_PORT}" -j ACCEPT 2>/dev/null || \
-            ip6tables -I INPUT 1 -p udp --dport "${HY2_PORT}" -j ACCEPT 2>/dev/null
-        if [[ -n "$HOP_RANGE" ]]; then
-            ip6tables -C INPUT -p udp --dport "${HOP_START}:${HOP_END}" -j ACCEPT 2>/dev/null || \
-                ip6tables -I INPUT 1 -p udp --dport "${HOP_START}:${HOP_END}" -j ACCEPT 2>/dev/null
-        fi
-    fi
-    echo -e "${GREEN}检测到底层 iptables 拦截策略，已放行相应 UDP 端口${NC}"
+    FW_MODE="iptables"
+    echo -e "${GREEN}检测到底层 iptables 拦截策略，将配置持久化放行相应 UDP 端口${NC}"
 else
     echo -e "${YELLOW}未检测到活跃的系统防火墙拦截。${NC}"
 fi
 
-# 4.3 为非 Firewalld 环境配置独立 systemd 服务持久化 NAT 端口跳跃规则 (确保服务器重启不丢失)
+# 4.3 为非 Firewalld 环境配置独立 systemd 守护服务 (同时持久化 INPUT 放行 + NAT 端口跳跃，确保重启不丢失)
 HOP_SERVICE="/etc/systemd/system/hy2-port-hopping.service"
 HOP_SCRIPT="/etc/hysteria/port-hopping.sh"
 
-if [[ -n "$HOP_RANGE" ]] && ! { command -v firewall-cmd &>/dev/null && systemctl is-active --quiet firewalld; }; then
+NEED_PERSIST_SERVICE=false
+if [[ "$FW_MODE" != "firewalld" ]] && { [[ -n "$HOP_RANGE" ]] || [[ "$FW_MODE" == "iptables" ]]; }; then
+    NEED_PERSIST_SERVICE=true
+fi
+
+if [[ "$NEED_PERSIST_SERVICE" == "true" ]]; then
     cat > "$HOP_SCRIPT" <<EOF
 #!/usr/bin/env bash
+# 1. 确保开启内核转发 (防止部分环境下 NAT REDIRECT 丢包)
+sysctl -w net.ipv4.ip_forward=1 >/dev/null 2>&1 || true
+sysctl -w net.ipv6.conf.all.forwarding=1 >/dev/null 2>&1 || true
+
+# 2. 清理旧规则防止重复叠加
 while iptables -t nat -S PREROUTING 2>/dev/null | grep -q "hy2_port_hopping"; do
     RULE=\$(iptables -t nat -S PREROUTING | grep "hy2_port_hopping" | head -n 1 | sed 's/^-A /-D /')
     iptables -t nat \$RULE 2>/dev/null || break
 done
-iptables -t nat -A PREROUTING -p udp --dport ${HOP_START}:${HOP_END} -m comment --comment "hy2_port_hopping" -j REDIRECT --to-ports ${HY2_PORT}
+while iptables -S INPUT 2>/dev/null | grep -q "hy2_firewall_allow"; do
+    RULE_IN=\$(iptables -S INPUT | grep "hy2_firewall_allow" | head -n 1 | sed 's/^-A /-D /')
+    iptables \$RULE_IN 2>/dev/null || break
+done
 
 if command -v ip6tables &>/dev/null; then
     while ip6tables -t nat -S PREROUTING 2>/dev/null | grep -q "hy2_port_hopping"; do
         RULE6=\$(ip6tables -t nat -S PREROUTING | grep "hy2_port_hopping" | head -n 1 | sed 's/^-A /-D /')
         ip6tables -t nat \$RULE6 2>/dev/null || break
     done
+    while ip6tables -S INPUT 2>/dev/null | grep -q "hy2_firewall_allow"; do
+        RULE6_IN=\$(ip6tables -S INPUT | grep "hy2_firewall_allow" | head -n 1 | sed 's/^-A /-D /')
+        ip6tables \$RULE6_IN 2>/dev/null || break
+    done
+fi
+EOF
+
+    # 若底层为纯 iptables 拦截策略，开机自动恢复 INPUT 放行规则
+    if [[ "$FW_MODE" == "iptables" ]]; then
+        cat >> "$HOP_SCRIPT" <<EOF
+
+# 3. 恢复纯 iptables 环境下的 INPUT 放行规则
+iptables -I INPUT 1 -p udp --dport ${HY2_PORT} -m comment --comment "hy2_firewall_allow" -j ACCEPT
+if command -v ip6tables &>/dev/null; then
+    ip6tables -I INPUT 1 -p udp --dport ${HY2_PORT} -m comment --comment "hy2_firewall_allow" -j ACCEPT 2>/dev/null || true
+fi
+EOF
+        if [[ -n "$HOP_RANGE" ]]; then
+            cat >> "$HOP_SCRIPT" <<EOF
+iptables -I INPUT 1 -p udp --dport ${HOP_START}:${HOP_END} -m comment --comment "hy2_firewall_allow" -j ACCEPT
+if command -v ip6tables &>/dev/null; then
+    ip6tables -I INPUT 1 -p udp --dport ${HOP_START}:${HOP_END} -m comment --comment "hy2_firewall_allow" -j ACCEPT 2>/dev/null || true
+fi
+EOF
+        fi
+    fi
+
+    # 若开启了端口跳跃，写入 NAT PREROUTING 转发规则
+    if [[ -n "$HOP_RANGE" ]]; then
+        cat >> "$HOP_SCRIPT" <<EOF
+
+# 4. 恢复 NAT 端口跳跃转发规则
+iptables -t nat -A PREROUTING -p udp --dport ${HOP_START}:${HOP_END} -m comment --comment "hy2_port_hopping" -j REDIRECT --to-ports ${HY2_PORT}
+if command -v ip6tables &>/dev/null; then
     ip6tables -t nat -A PREROUTING -p udp --dport ${HOP_START}:${HOP_END} -m comment --comment "hy2_port_hopping" -j REDIRECT --to-ports ${HY2_PORT} 2>/dev/null || true
 fi
 EOF
+    fi
+
     chmod +x "$HOP_SCRIPT"
 
     cat > "$HOP_SERVICE" <<EOF
 [Unit]
-Description=Hysteria 2 UDP Port Hopping NAT Rules
-After=network-online.target ufw.service
+Description=Hysteria 2 Firewall & UDP Port Hopping Rules
+After=network-online.target ufw.service netfilter-persistent.service
 Wants=network-online.target
 
 [Service]
@@ -340,9 +407,8 @@ WantedBy=multi-user.target
 EOF
     systemctl daemon-reload
     systemctl enable --now hy2-port-hopping.service >/dev/null 2>&1
-    echo -e "${GREEN}已创建并启用 hy2-port-hopping.service 守护服务，端口跳跃规则重启永久生效${NC}"
-elif [[ -z "$HOP_RANGE" ]] && [[ -f "$HOP_SERVICE" ]]; then
-    # 如果用户重跑脚本选择关闭端口跳跃，则自动清理并禁用旧的守护服务
+    echo -e "${GREEN}已创建并启用 hy2-port-hopping.service 守护服务，防火墙与跳跃规则重启永久生效${NC}"
+elif [[ -f "$HOP_SERVICE" ]]; then
     systemctl disable --now hy2-port-hopping.service >/dev/null 2>&1 || true
     rm -f "$HOP_SERVICE" "$HOP_SCRIPT"
     systemctl daemon-reload

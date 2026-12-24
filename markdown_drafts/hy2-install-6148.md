@@ -3,8 +3,8 @@ title: Hysteria 2 全平台一键安装脚本：证书托管、防火墙放行�
 date: 2026-12-23
 category: Linux 与服务端
 subcategory: 网络与反代
-tags: Linux,Hysteria2,Salamander,端口跳跃,Shell,证书,防火墙
-summary: 基于 Bash 的 Hysteria 2 终极稳定兼容版一键部署脚本，支持 Salamander 流量混淆、UDP 端口跳跃、证书托管、config.yaml 自动生成、防火墙持久化、开机自启与 IPv4/IPv6 节点链接输出。
+tags: Linux,Hysteria2,Salamander,端口跳跃,iptables,Shell,证书,防火墙
+summary: 基于 Bash 的 Hysteria 2 终极稳定兼容版一键部署脚本，支持 Salamander 流量混淆、随机 UDP 端口跳跃、证书托管、config.yaml 自动生成、iptables 防火墙与 NAT 持久化、开机自启及 IPv4/IPv6 节点链接输出。
 readTime: 10 分钟阅读
 ---
 
@@ -12,7 +12,7 @@ readTime: 10 分钟阅读
 
 Hysteria 2 是基于 QUIC 的现代网络传输工具，适合在 Linux 服务器上快速搭建高性能加密通道。实际部署时，真正耗时的往往不是安装核心，而是证书路径、目录权限、每日续签同步、防火墙规则、系统自启、流量混淆、端口跳跃以及客户端链接整理这些琐碎环节。
 
-本文分享一套可直接使用的 `hy2_install.sh` 一键安装脚本。最新版本已升级为“终极稳定兼容版”，在自动部署 Hysteria 2 的基础上，新增 Salamander 流量混淆、UDP 端口跳跃、NAT 规则持久化、多源公网 IP 校验与旧规则清理等能力。
+本文分享一套可直接使用的 `hy2_install.sh` 一键安装脚本。最新版本已升级为“终极稳定兼容版”，在自动部署 Hysteria 2 的基础上，新增 Salamander 流量混淆、随机 UDP 端口跳跃、端口占用交互确认、iptables 防火墙与 NAT 规则持久化、IPv4/IPv6 内核转发、多源公网 IP 校验与旧规则清理等能力。
 
 <div class="nested-file-row standalone-file-card">
   <div class="file-row-left">
@@ -24,7 +24,7 @@ Hysteria 2 是基于 QUIC 的现代网络传输工具，适合在 Linux 服务�
         <span class="file-main-name">hy2_install.sh</span>
         <span class="file-size-tag">Shell 脚本</span>
       </div>
-      <div class="file-desc-line" title="Hysteria 2 终极稳定兼容版一键安装脚本（支持 Salamander 混淆、UDP 端口跳跃、证书托管、防火墙持久化与节点链接生成）">Hysteria 2 终极稳定兼容版一键安装脚本（支持 Salamander 混淆、UDP 端口跳跃、证书托管、防火墙持久化与节点链接生成）</div>
+      <div class="file-desc-line" title="Hysteria 2 终极稳定兼容版一键安装脚本（支持 Salamander 混淆、随机 UDP 端口跳跃、证书托管、iptables 防火墙与 NAT 持久化及节点链接生成）">Hysteria 2 终极稳定兼容版一键安装脚本（支持 Salamander 混淆、随机 UDP 端口跳跃、证书托管、iptables 防火墙与 NAT 持久化及节点链接生成）</div>
     </div>
   </div>
   <div class="file-row-actions">
@@ -44,18 +44,18 @@ Hysteria 2 是基于 QUIC 的现代网络传输工具，适合在 Linux 服务�
 手动部署 Hysteria 2 通常需要处理以下事项，而“终极稳定兼容版”脚本将这些步骤串成了一条完整流水线：
 
 - 检查并补齐 `curl`、`openssl`、`iproute2`（提供 `ss`）、`iptables` 与 `cron/cronie` 等基础依赖；
-- 自动清洗输入的域名，分离纯域名 SNI 与伪装站点 URL；
-- 对主监听 UDP 端口进行 `1-65535` 范围校验，并通过 `ss -ulnp` 检测端口占用；
+- 自动清洗输入的域名并统一转为小写，分离纯域名 SNI 与伪装站点 URL；
+- 对主监听 UDP 端口进行 `1-65535` 范围校验，并通过 `ss -ulnp` 排除 Hysteria 自身后检测端口占用；如被其他程序占用，会交互确认是否强制使用；
 - 自动生成 16～24 位随机主连接密码；
 - 可选开启 Salamander 流量混淆，支持自定义混淆密码或自动生成 16～24 位密码；
-- 可选开启 UDP 端口跳跃（Port Hopping），默认范围 `20000-50000`，用于降低 QoS 限速影响；
+- 可选开启 UDP 端口跳跃（Port Hopping），在 `26000-36000` 区间内随机生成 500～1000 个连续端口的默认范围，用于降低 QoS 限速影响；
 - 调用 Hysteria 2 官方脚本安装最新版核心；
 - 复制并托管证书，设置正确的属主、权限与 SELinux 上下文；
-- 写入每日证书同步任务，证书续签后自动重启服务；
+- 写入每日证书同步任务，保留 crontab 其他非 Hysteria 任务，证书续签后自动重启服务；
 - 生成 `/etc/hysteria/config.yaml`，并按需写入 `obfs` 混淆配置与 `masquerade` 伪装代理配置；
 - 自动适配 UFW、Firewalld 与 iptables，放行主端口及端口跳跃范围；
-- 为非 Firewalld 环境创建独立的 `hy2-port-hopping.service`，通过 systemd 持久化 NAT 端口跳跃规则；
-- 每次运行时自动清理旧版 `hy2_port_hopping` NAT 规则，避免更换端口后残留冲突；
+- 为非 Firewalld 环境创建独立的 `hy2-port-hopping.service`，同时持久化纯 iptables 的 INPUT 放行规则与 NAT 端口跳跃规则，并开启 IPv4/IPv6 内核转发；
+- 每次运行时自动清理旧版 `hy2_port_hopping` NAT 规则与 `hy2_firewall_allow` INPUT 规则，避免更换端口后残留冲突；
 - 启动并设置 `hysteria-server.service` 开机自启；
 - 轮询多个公网 IP 接口并进行正则校验，优先获取 IPv4，纯 IPv6 环境自动输出带方括号的地址；
 - 生成带 `sni`、`mport`、`obfs` 参数的 IP 直连与域名直连节点链接。
@@ -63,13 +63,13 @@ Hysteria 2 是基于 QUIC 的现代网络传输工具，适合在 Linux 服务�
 ```mermaid
 flowchart TD
     A["Root 与交互终端检查"] --> B["补齐基础依赖"]
-    B --> C["输入域名、主端口与证书路径"]
-    C --> D["配置 Salamander 混淆与端口跳跃"]
+    B --> C["校验域名、端口占用与证书路径"]
+    C --> D["配置 Salamander 与随机端口跳跃"]
     D --> E["生成随机主连接密码"]
     E --> F["安装 Hysteria 2 核心"]
     F --> G["托管证书并写入每日同步任务"]
     G --> H["生成 config.yaml（含可选 obfs）"]
-    H --> I["配置防火墙与端口跳跃持久化"]
+    H --> I["配置防火墙与 iptables/NAT 持久化"]
     I --> J["启动服务并设置开机自启"]
     J --> K["多源检测公网 IPv4 / IPv6"]
     K --> L["输出带 sni / mport / obfs 参数的节点链接"]
@@ -84,7 +84,7 @@ flowchart TD
 3. 已准备一个解析到服务器公网 IP 的域名；
 4. 已持有有效的 SSL 证书公钥与私钥文件；
 5. 云厂商安全组或宝塔面板已放行目标 UDP 主端口；
-6. 如果启用端口跳跃，需要同时放行跳跃范围对应的 UDP 端口段，默认范围是 `20000-50000`；
+6. 如果启用端口跳跃，需要同时放行终端实际显示的跳跃端口段；脚本默认会在 `26000-36000` 区间内随机生成 500～1000 个连续端口，因此请在运行后按实际显示范围放行；
 7. 如果使用宝塔面板申请证书，默认路径通常为：
    - 公钥：`/www/server/panel/vhost/cert/你的域名/fullchain.pem`
    - 私钥：`/www/server/panel/vhost/cert/你的域名/privkey.pem`
@@ -135,7 +135,7 @@ chmod +x hy2_install.sh
 1. **连接服务器**：使用 SSH 客户端（如 Termius、Xshell、PuTTY 或系统终端）连接到 Linux 服务器，并切换到 `root` 用户。
 2. **复制命令**：根据服务器环境复制上面的任意一条安装命令。
 3. **执行安装**：在服务器终端内粘贴命令并按回车运行。
-4. **跟随提示操作**：依次输入绑定域名、主监听 UDP 端口、SSL 公钥路径、SSL 私钥路径，并按需选择是否开启 Salamander 流量混淆与 UDP 端口跳跃。
+4. **跟随提示操作**：依次输入绑定域名、主监听 UDP 端口、SSL 公钥路径、SSL 私钥路径；如果主端口被其他程序占用，脚本会询问是否强制使用，默认按回车重新输入。随后按需选择是否开启 Salamander 流量混淆与 UDP 端口跳跃，端口跳跃可直接回车接受随机生成的默认范围。
 5. **保存节点信息**：安装完成后，终端会输出主连接密码、混淆密码（如开启）、端口跳跃范围（如开启）以及 IP 直连与域名直连两种 `hy2://` 节点链接，请妥善复制并保存。
 6. **检查运行状态**：根据文末的验证命令检查 `hysteria-server.service`、端口跳跃守护服务、UDP 端口监听和防火墙规则。
 
@@ -145,12 +145,12 @@ chmod +x hy2_install.sh
 
 | 配置项 | 默认值 | 说明 |
 | :--- | :--- | :--- |
-| 绑定域名 | 无 | 例如 `example.com`，也可以直接输入 `https://example.com/path`，脚本会自动提取纯域名用于 SNI |
-| Hysteria 2 主监听端口 | `443` | 使用 UDP 端口；脚本会校验是否为 `1-65535` 范围内的数字，并检查端口占用 |
+| 绑定域名 | 无 | 例如 `example.com`，也可以直接输入 `https://example.com/path`，脚本会自动提取纯域名用于 SNI，并将纯域名统一转为小写 |
+| Hysteria 2 主监听端口 | `443` | 使用 UDP 端口；脚本会校验是否为 `1-65535` 范围内的数字，并排除 Hysteria 自身后检查端口占用；如被其他程序占用，会询问是否强制使用（默认 `N`，按回车重新输入） |
 | SSL 公钥证书路径 | 宝塔默认证书路径 | 必须指向真实存在的 `fullchain.pem` 文件 |
 | SSL 私钥证书路径 | 宝塔默认私钥路径 | 必须指向真实存在的 `privkey.pem` 文件 |
 | Salamander 流量混淆 | 开启（默认 `Y`） | 选择 `Y` 后可以输入自定义混淆密码；直接回车会自动生成 16～24 位随机密码；选择 `n` 则不启用 |
-| UDP 端口跳跃 | 开启（默认 `Y`） | 默认范围 `20000-50000`；格式必须为 `起始端口-结束端口`，端口在 `1024-65535` 之间且起始端口小于结束端口 |
+| UDP 端口跳跃 | 开启（默认 `Y`） | 启用后会在 `26000-36000` 内随机生成 500～1000 个连续端口的默认范围并在终端显示；可直接回车接受，也可手动输入 `起始端口-结束端口`，要求端口在 `1024-65535` 之间且起始端口小于结束端口 |
 | 主连接密码 | 自动生成 | 脚本会生成 16～24 位随机字母数字密码 |
 
 域名处理规则较为宽松：
@@ -165,7 +165,7 @@ chmod +x hy2_install.sh
   -> 伪装网址：https://example.com
 ```
 
-这样既能让证书域名与 SNI 保持一致，也不影响伪装代理站点使用完整 URL。
+这样既能让证书域名与 SNI 保持一致，也不影响伪装代理站点使用完整 URL。脚本还会将提取出的纯域名统一转为小写，便于匹配宝塔面板和标准证书目录规范；如果输入完整 URL，建议使用小写 `http://` 或 `https://` 协议前缀。
 
 ## 六、安装流程逐项拆解
 
@@ -214,7 +214,7 @@ chmod 600 /etc/hysteria/cert/privkey.pem
 15 3 * * * 复制源证书到 /etc/hysteria/cert/ -> 修正权限与 SELinux -> 重启 hysteria-server
 ```
 
-写入前，脚本会删除 crontab 中已有的 `/etc/hysteria/cert/fullchain.pem` 相关旧记录，并清理空行，避免重复任务不断累积。
+写入前，脚本会过滤 crontab 中已有的 `/etc/hysteria/cert/fullchain.pem` 相关旧记录，并保留其他定时任务，只追加本次 Hysteria 2 证书同步项，避免重复任务不断累积。
 
 可以使用以下命令确认任务是否存在：
 
@@ -260,31 +260,41 @@ masquerade:
 
 ### 6. 自动配置防火墙与端口跳跃持久化
 
-脚本会根据系统当前防火墙环境选择不同策略，并同步处理端口跳跃范围：
+脚本会先通过 `FW_MODE` 判断当前防火墙环境，并同步处理端口跳跃范围：
 
 | 防火墙环境 | 处理方式 |
 | :--- | :--- |
 | UFW 已启用 | 放行主端口/udp 以及跳跃范围 `起始端口:结束端口/udp` |
 | Firewalld 已启用 | 永久放行主端口和跳跃端口段，并添加 UDP forward-port 将跳跃范围转发到主端口，最后执行 `firewall-cmd --reload` |
-| iptables 存在拦截规则 | 为 IPv4 / IPv6 放行主端口和跳跃范围的 UDP 流量 |
-| 未检测到活跃防火墙 | 输出提示，提醒手动检查宝塔面板或云厂商安全组 |
+| 纯 iptables 拦截策略 | 标记为 `iptables` 模式，交由后续 `hy2-port-hopping.service` 持久化 INPUT 放行与 NAT 跳跃规则 |
+| 未检测到活跃防火墙 | 输出提示；如果开启了端口跳跃，仍会创建 NAT 持久化服务 |
 
-对于非 Firewalld 环境，只要开启了端口跳跃，脚本还会创建两个持久化组件：
+对于非 Firewalld 环境，只要满足以下任一条件，脚本就会创建两个持久化组件：
+
+- 开启了 UDP 端口跳跃；
+- 检测到纯 iptables 拦截策略（即使关闭端口跳跃，也需要持久化主端口 INPUT 放行规则）。
 
 ```text
 /etc/hysteria/port-hopping.sh
 /etc/systemd/system/hy2-port-hopping.service
 ```
 
-该脚本会通过 `iptables -t nat -A PREROUTING ... -j REDIRECT --to-ports <主端口>` 将进入跳跃范围的 UDP 流量重定向到 Hysteria 2 主监听端口，并在存在 `ip6tables` 时同步配置 IPv6 规则。`hy2-port-hopping.service` 会设置为开机自动启用，确保服务器重启后 NAT 规则仍然生效。
+`port-hopping.sh` 会在开机时执行以下操作：
 
-每次重新运行脚本时，脚本都会先按 `hy2_port_hopping` 注释清理旧的 IPv4 / IPv6 NAT 规则；如果之前开启过端口跳跃、但本次选择关闭，则会自动禁用并删除旧的 `hy2-port-hopping.service` 与 `/etc/hysteria/port-hopping.sh`。
+- 开启 `net.ipv4.ip_forward=1` 与 `net.ipv6.conf.all.forwarding=1`，降低部分环境下 NAT REDIRECT 丢包概率；
+- 清理旧的 `hy2_port_hopping` NAT 规则与 `hy2_firewall_allow` INPUT 规则；
+- 在纯 iptables 模式下，通过 `hy2_firewall_allow` 注释恢复主端口与跳跃范围的 IPv4 / IPv6 INPUT 放行规则；
+- 在开启端口跳跃时，通过 `iptables -t nat -A PREROUTING ... -j REDIRECT --to-ports <主端口>` 将跳跃范围的 UDP 流量重定向到 Hysteria 2 主端口，并在存在 `ip6tables` 时同步配置 IPv6 规则。
+
+`hy2-port-hopping.service` 会设置为开机自动启用，其启动顺序为 `After=network-online.target ufw.service netfilter-persistent.service`。如果后续重新运行脚本，既不开启端口跳跃、也不处于纯 iptables 模式，则脚本会自动禁用并删除旧的 `hy2-port-hopping.service` 与 `/etc/hysteria/port-hopping.sh`。
+
+每次重新运行脚本时，脚本都会先清理旧的 IPv4 / IPv6 `hy2_port_hopping` NAT 规则与 `hy2_firewall_allow` INPUT 规则，避免更换端口后旧规则残留。
 
 > [!NOTE]
 > Firewalld 模式下，脚本会先清理现有的 UDP forward-port 规则，再写入 Hysteria 2 的端口跳跃转发规则。如果服务器上还有其他 UDP forward-port 规则，建议在运行前先备份 `firewall-cmd --permanent --list-forward-ports` 的结果。
 
 > [!TIP]
-> 即使脚本已经自动放行本机防火墙，云服务器安全组仍然是独立的一层。开启端口跳跃后，请务必在云控制台和宝塔面板同时放行主 UDP 端口及跳跃端口段。
+> 即使脚本已经自动放行本机防火墙，云服务器安全组仍然是独立的一层。开启端口跳跃后，请务必在云控制台和宝塔面板同时放行主 UDP 端口及终端实际显示的跳跃端口段。
 
 ### 7. 启动服务、检测公网 IP 与生成链接
 
@@ -344,16 +354,21 @@ systemctl status hysteria-server.service --no-pager
 
 正常状态应显示 `active (running)`。
 
-### 2. 检查端口跳跃守护服务
+### 2. 检查防火墙持久化与端口跳跃守护服务
 
-如果开启了端口跳跃，可以检查 NAT 跳转规则与 systemd 服务：
+如果开启了端口跳跃，或系统使用纯 iptables 拦截策略，可以检查 `hy2-port-hopping.service`。对于非 Firewalld 环境，端口跳跃使用 NAT 规则，纯 iptables 模式还会维护带 `hy2_firewall_allow` 注释的 INPUT 放行规则；Firewalld 环境则直接检查原生 forward-port：
 
 ```bash
+# 非 Firewalld 环境
 systemctl status hy2-port-hopping.service --no-pager
 
-# 非 Firewalld 环境
+# 端口跳跃 NAT 规则（开启端口跳跃时）
 iptables -t nat -S PREROUTING | grep hy2_port_hopping
 ip6tables -t nat -S PREROUTING | grep hy2_port_hopping
+
+# 纯 iptables 模式的 INPUT 放行规则
+iptables -S INPUT | grep hy2_firewall_allow
+ip6tables -S INPUT | grep hy2_firewall_allow
 
 # Firewalld 环境
 firewall-cmd --list-forward-ports
@@ -396,28 +411,33 @@ iptables -L INPUT -n --line-numbers
 | 服务无法启动 | 证书路径错误、权限异常或配置语法错误 | 查看 `journalctl -u hysteria-server -n 50 --no-pager` |
 | 客户端无法连接 | 云安全组、宝塔面板或本地防火墙未放行 UDP 端口 | 同时检查安全组、宝塔防火墙、UFW / Firewalld / iptables |
 | 开启端口跳跃后连接超时 | 云安全组或宝塔面板未放行跳跃端口段，或 NAT 规则未生效 | 检查 `hy2-port-hopping.service`、NAT 规则与安全组；必要时缩小范围或关闭端口跳跃 |
+| 每次默认端口跳跃范围不同 | 脚本会在 `26000-36000` 内随机生成 500～1000 个连续端口 | 属于正常设计，直接按终端显示的默认范围配置安全组，或手动输入自定义范围 |
 | 开启混淆后客户端连接失败 | 客户端未使用带 `obfs` 参数的链接，或混淆密码不一致 | 直接导入脚本输出的完整链接，或手动填写相同的 `salamander` 密码 |
-| 443 端口冲突 | Nginx 开启了 HTTP/3 并占用 UDP 443 | 更换 Hysteria 2 主端口，或关闭 Nginx HTTP/3 |
+| 443 端口冲突 | Nginx 开启了 HTTP/3/QUIC 并占用 UDP 443 | 脚本会询问是否强制使用，默认回车重新输入；建议更换主端口，或关闭 Nginx HTTP/3 |
 | 端口输入反复报错 | 主端口不在 `1-65535`，或跳跃范围不满足 `1024-65535` 且起始端口小于结束端口 | 根据终端提示重新输入合法端口或范围 |
+| 纯 iptables 环境重启后规则失效 | `hy2-port-hopping.service` 未启用，或 INPUT 规则被其他组件覆盖 | 检查 `systemctl status hy2-port-hopping.service`，并确认 `iptables -S INPUT` 中存在 `hy2_firewall_allow` |
 | 域名链接不可用 | 域名开启了 Cloudflare 橙色云代理 | 改用 IP 直连链接，或切换为 DNS Only |
 | 续签后证书过期 | 源证书路径与 cron 任务路径不一致 | 检查 `crontab -l` 并确认证书实际续签路径 |
 | 纯 IPv6 主机显示占位地址 | 公网 IP 检测接口均不可用或返回格式校验失败 | 手动将节点链接中的服务器地址替换为实际 IPv6 地址并保留方括号 |
 
 ## 九、安全与合规提醒
 
-这套脚本会以 `root` 身份修改系统软件包、`/etc/hysteria/` 配置、cron 任务、防火墙规则、iptables NAT 规则以及 systemd 服务，因此请只在自有或已获授权的服务器上运行，并在执行前阅读脚本内容。
+这套脚本会以 `root` 身份修改系统软件包、`/etc/hysteria/` 配置、cron 任务、防火墙规则、iptables INPUT/NAT 规则以及 systemd 服务；非 Firewalld 持久化服务还会开启 IPv4/IPv6 内核转发，因此请只在自有或已获授权的服务器上运行，并在执行前阅读脚本内容。
 
 建议同时做好以下防护：
 
 - 妥善保存脚本生成的主连接密码、混淆密码与节点链接；
 - 不要将真实 `config.yaml`、私钥文件或节点链接提交到公开仓库；
-- 开启端口跳跃会增加对外暴露的 UDP 端口范围，建议按需缩小范围，并在不需要时关闭；
+- 开启端口跳跃会增加对外暴露的 UDP 端口范围（默认随机 500～1000 个端口），建议按需缩小范围，并在不需要时关闭；
+- 在纯 iptables 或非 Firewalld 环境使用持久化服务前，确认服务器允许开启 IPv4/IPv6 转发；
 - 定期更新系统和 Hysteria 2 核心；
 - 仅开放业务所需的 UDP 端口，并遵守所在地区法律法规、云服务商条款以及单位网络管理规定。
 
 ## 十、总结
 
-更新后的 `hy2_install.sh` 将 Hysteria 2 部署中的证书托管、权限设置、续签同步、Salamander 流量混淆、UDP 端口跳跃、防火墙适配、NAT 规则持久化、旧规则清理与开机自启整合为一条可重复执行的流程。对于需要快速搭建测试环境或统一运维多台 Linux 服务器的场景，可以显著减少手工配置成本。
+更新后的 `hy2_install.sh` 将 Hysteria 2 部署中的证书托管、权限设置、续签同步、Salamander 流量混淆、随机 UDP 端口跳跃、端口占用交互确认、iptables INPUT 与 NAT 规则持久化、IPv4/IPv6 转发、旧规则清理与开机自启整合为一条可重复执行的流程。对于需要快速搭建测试环境或统一运维多台 Linux 服务器的场景，可以显著减少手工配置成本。
 
-下载脚本后，建议先使用分步方式浏览内容，再根据实际域名、证书路径、主端口和跳跃范围执行安装。安装完成后，优先保存 IP 直连节点链接，并通过服务状态、日志、NAT 规则与防火墙规则逐项确认部署结果。
+下载脚本后，建议先使用分步方式浏览内容，再根据实际域名、证书路径、主端口和终端显示的随机跳跃范围执行安装。安装完成后，优先保存 IP 直连节点链接，并通过服务状态、日志、防火墙、INPUT/NAT 规则逐项确认部署结果。
+
+
 

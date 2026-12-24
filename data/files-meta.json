@@ -64,9 +64,10 @@
     "category": "压缩资源包"
   },
   "hy2_install.sh": {
-    "desc": "Hysteria 2 终极稳定兼容版一键安装脚本（支持 Salamander 混淆、UDP 端口跳跃、证书托管、防火墙持久化与节点链接生成）",
+    "desc": "Hysteria 2 终极稳定兼容版一键安装脚本（支持 Salamander 混淆、随机 UDP 端口跳跃、证书托管、iptables 防火墙与 NAT 持久化及节点链接生成）",
     "category": "Shell 脚本",
     "badgeColor": "#a855f7"
   }
 }
+
 
