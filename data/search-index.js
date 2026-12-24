@@ -5437,7 +5437,7 @@ window.SEARCH_DATABASE = window.BLOG_SEARCH_INDEX = [
       "sh",
       "Shell 脚本"
     ],
-    "summary": "Hysteria 2 终极稳定兼容版一键安装脚本（支持 Salamander 混淆、随机 UDP 端口跳跃、证书托管、iptables 防火墙与 NAT 持久化及节点链接生成） (19.8 KB, undefined 行)",
+    "summary": "Hysteria 2 终极稳定兼容版一键安装脚本（支持 Salamander 混淆、随机 UDP 端口跳跃、证书托管、iptables 防火墙与 NAT 持久化及节点链接生成） (20.8 KB, undefined 行)",
     "content": "hy2_install.sh Hysteria 2 终极稳定兼容版一键安装脚本（支持 Salamander 混淆、随机 UDP 端口跳跃、证书托管、iptables 防火墙与 NAT 持久化及节点链接生成） Shell 脚本 sh",
     "sections": []
   },

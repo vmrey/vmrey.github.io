@@ -280,35 +280,53 @@ clean_old_iptables_rules() {
     fi
 }
 
-# 4.1 清理可能存在的旧版本脚本规则
+# 4.1 清理可能存在的旧版本脚本 iptables 规则
 clean_old_iptables_rules
 
-# 4.2 检测防火墙模式
+# 4.2 检测并清理/配置系统防火墙 (支持多次重跑完全幂等清理)
 FW_MODE="none"
+STATE_FILE="/etc/hysteria/.last_fw_ports"
+
 if command -v ufw &>/dev/null && ufw status 2>/dev/null | grep -q "Status: active"; then
     FW_MODE="ufw"
-    ufw allow "${HY2_PORT}/udp" >/dev/null 2>&1
+    # 按注释标签 hy2_rule 倒序删除上次脚本放行的所有旧规则，防止多次执行堆积
+    OLD_UFW_NUMS=$(ufw status numbered 2>/dev/null | grep "hy2_rule" | sed -E 's/^\[[[:space:]]*([0-9]+)\].*/\1/' | sort -rn || true)
+    for num in $OLD_UFW_NUMS; do
+        yes | ufw delete "$num" >/dev/null 2>&1 || true
+    done
+
+    ufw allow "${HY2_PORT}/udp" comment 'hy2_rule' >/dev/null 2>&1
     if [[ -n "$HOP_RANGE" ]]; then
-        ufw allow "${HOP_START}:${HOP_END}/udp" >/dev/null 2>&1
-        echo -e "${GREEN}已通过 UFW 放行 ${HY2_PORT}/udp 及跳跃端口段 ${HOP_START}:${HOP_END}/udp${NC}"
+        ufw allow "${HOP_START}:${HOP_END}/udp" comment 'hy2_rule' >/dev/null 2>&1
+        echo -e "${GREEN}已通过 UFW 清理旧规则并放行 ${HY2_PORT}/udp 及跳跃端口段 ${HOP_START}:${HOP_END}/udp${NC}"
     else
-        echo -e "${GREEN}已通过 UFW 自动放行 ${HY2_PORT}/udp${NC}"
+        echo -e "${GREEN}已通过 UFW 清理旧规则并自动放行 ${HY2_PORT}/udp${NC}"
     fi
 
 elif command -v firewall-cmd &>/dev/null && systemctl is-active --quiet firewalld; then
     FW_MODE="firewalld"
-    firewall-cmd --permanent --add-port="${HY2_PORT}/udp" >/dev/null 2>&1
+    # 清理上次记录的 firewalld 放行端口
+    if [[ -f "$STATE_FILE" ]]; then
+        while IFS= read -r old_port; do
+            [[ -n "$old_port" ]] && firewall-cmd --permanent --remove-port="$old_port" >/dev/null 2>&1 || true
+        done < "$STATE_FILE"
+        rm -f "$STATE_FILE"
+    fi
     # 清理 firewalld 旧转发规则
     OLD_FWDS=$(firewall-cmd --permanent --list-forward-ports 2>/dev/null | tr ' ' '\n' | grep "proto=udp" || true)
     for fwd in $OLD_FWDS; do
         firewall-cmd --permanent --remove-forward-port="$fwd" >/dev/null 2>&1 || true
     done
+
+    firewall-cmd --permanent --add-port="${HY2_PORT}/udp" >/dev/null 2>&1
+    echo "${HY2_PORT}/udp" > "$STATE_FILE"
     if [[ -n "$HOP_RANGE" ]]; then
         firewall-cmd --permanent --add-port="${HOP_START}-${HOP_END}/udp" >/dev/null 2>&1
+        echo "${HOP_START}-${HOP_END}/udp" >> "$STATE_FILE"
         firewall-cmd --permanent --add-forward-port="port=${HOP_START}-${HOP_END}:proto=udp:toport=${HY2_PORT}" >/dev/null 2>&1
-        echo -e "${GREEN}已通过 Firewalld 原生配置放行及端口跳跃 (${HOP_START}-${HOP_END} -> ${HY2_PORT})${NC}"
+        echo -e "${GREEN}已通过 Firewalld 清理旧规则并配置放行及端口跳跃 (${HOP_START}-${HOP_END} -> ${HY2_PORT})${NC}"
     else
-        echo -e "${GREEN}已通过 Firewalld 自动放行 ${HY2_PORT}/udp${NC}"
+        echo -e "${GREEN}已通过 Firewalld 清理旧规则并自动放行 ${HY2_PORT}/udp${NC}"
     fi
     firewall-cmd --reload >/dev/null 2>&1
 
@@ -319,7 +337,7 @@ else
     echo -e "${YELLOW}未检测到活跃的系统防火墙拦截。${NC}"
 fi
 
-# 4.3 为非 Firewalld 环境配置独立 systemd 守护服务 (同时持久化 INPUT 放行 + NAT 端口跳跃，确保重启不丢失)
+# 4.3 为非 Firewalld 环境配置独立 systemd 守护服务 (每次重跑强制 restart 确保最新规则立即生效)
 HOP_SERVICE="/etc/systemd/system/hy2-port-hopping.service"
 HOP_SCRIPT="/etc/hysteria/port-hopping.sh"
 
@@ -406,8 +424,9 @@ ExecStart=/bin/bash ${HOP_SCRIPT}
 WantedBy=multi-user.target
 EOF
     systemctl daemon-reload
-    systemctl enable --now hy2-port-hopping.service >/dev/null 2>&1
-    echo -e "${GREEN}已创建并启用 hy2-port-hopping.service 守护服务，防火墙与跳跃规则重启永久生效${NC}"
+    systemctl enable hy2-port-hopping.service >/dev/null 2>&1
+    systemctl restart hy2-port-hopping.service
+    echo -e "${GREEN}已刷新并启用 hy2-port-hopping.service 守护服务，防火墙与跳跃规则已立即及重启永久生效${NC}"
 elif [[ -f "$HOP_SERVICE" ]]; then
     systemctl disable --now hy2-port-hopping.service >/dev/null 2>&1 || true
     rm -f "$HOP_SERVICE" "$HOP_SCRIPT"
